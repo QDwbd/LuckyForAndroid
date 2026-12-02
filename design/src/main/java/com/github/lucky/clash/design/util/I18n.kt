@@ -46,13 +46,27 @@ fun Date.format(
 
     return when {
         includeDate && includeTime ->
-            SimpleDateFormat(DATE_ALL, locale).format(this)
+            dateFormat(DATE_ALL, locale).format(this)
         includeDate ->
-            SimpleDateFormat(DATE_DATE_ONLY, locale).format(this)
+            dateFormat(DATE_DATE_ONLY, locale).format(this)
         includeTime ->
-            SimpleDateFormat(DATE_TIME_ONLY, locale).format(this)
+            dateFormat(DATE_TIME_ONLY, locale).format(this)
         else -> ""
     }
+}
+
+// SimpleDateFormat construction parses the pattern every time and the class
+// is not thread-safe, so cache one formatter per (pattern, locale) in a
+// ThreadLocal. Keyed on the locale so a locale change picks up a new one.
+private val dateFormatters = ThreadLocal.withInitial {
+    mutableMapOf<Pair<String, Locale>, SimpleDateFormat>()
+}
+
+private fun dateFormat(pattern: String, locale: Locale): SimpleDateFormat {
+    val cache = dateFormatters.get() ?: mutableMapOf<Pair<String, Locale>, SimpleDateFormat>()
+        .also { dateFormatters.set(it) }
+
+    return cache.getOrPut(pattern to locale) { SimpleDateFormat(pattern, locale) }
 }
 
 fun Long.toBytesString(): String {
@@ -78,6 +92,6 @@ fun Double.toProgress(): Int {
     return this.toInt()
 }
 fun Long.toDateStr(): String {
-    val simpleDateFormat =SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+    val simpleDateFormat = dateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
     return simpleDateFormat.format(Date(this))
 }

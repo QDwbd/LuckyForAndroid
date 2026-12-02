@@ -45,13 +45,20 @@ class FilesActivity : BaseActivity<FilesDesign>() {
             select<Unit> {
                 events.onReceive {
                     when (it) {
-                        Event.ActivityStart, Event.ActivityStop -> {
+                        Event.ActivityStart -> {
                             design.fetch(client, stack, root)
                         }
                         else -> Unit
                     }
                 }
                 design.requests.onReceive {
+                    // Refetch only when the visible listing may have changed
+                    // and the request succeeded: navigation (PopStack /
+                    // OpenDirectory) and mutations (delete / rename / import /
+                    // export). Opening a file externally, failed requests,
+                    // and ActivityStop (leaving the screen) leave the
+                    // listing alone, so refetching there was pure I/O.
+                    var refresh = false
                     try {
                         when (it) {
                             FilesDesign.Request.PopStack -> {
@@ -59,10 +66,12 @@ class FilesActivity : BaseActivity<FilesDesign>() {
                                     finish()
                                 } else {
                                     stack.pop()
+                                    refresh = true
                                 }
                             }
                             is FilesDesign.Request.OpenDirectory -> {
                                 stack.push(it.file.id)
+                                refresh = true
                             }
                             is FilesDesign.Request.OpenFile -> {
                                 val uri = client.buildDocumentUri(it.file.id)
@@ -82,11 +91,13 @@ class FilesActivity : BaseActivity<FilesDesign>() {
                             }
                             is FilesDesign.Request.DeleteFile -> {
                                 client.deleteDocument(it.file.id)
+                                refresh = true
                             }
                             is FilesDesign.Request.RenameFile -> {
                                 val newName = design.requestFileName(it.file.name)
 
                                 client.renameDocument(it.file.id, newName)
+                                refresh = true
                             }
                             is FilesDesign.Request.ImportFile -> {
                                 val uri: Uri? = startActivityForResult(
@@ -102,6 +113,7 @@ class FilesActivity : BaseActivity<FilesDesign>() {
                                     } else {
                                         client.copyDocument(it.file!!.id, uri)
                                     }
+                                    refresh = true
                                 }
                             }
                             is FilesDesign.Request.ExportFile -> {
@@ -112,14 +124,18 @@ class FilesActivity : BaseActivity<FilesDesign>() {
 
                                 if (uri != null) {
                                     client.copyDocument(uri, it.file.id)
+                                    refresh = true
                                 }
                             }
                         }
                     } catch (e: Exception) {
                         design.showExceptionToast(e)
+                        refresh = false
                     }
 
-                    design.fetch(client, stack, root)
+                    if (refresh) {
+                        design.fetch(client, stack, root)
+                    }
                 }
                 if (activityStarted) {
                     ticker.onReceive {

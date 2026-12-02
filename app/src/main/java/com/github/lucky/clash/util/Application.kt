@@ -68,18 +68,26 @@ fun Context.verifyApk(): Boolean {
         val info = applicationInfo
         val sources = info.splitSourceDirs ?: arrayOf(info.sourceDir) ?: return false
 
-        val regexNativeLibrary = Regex("lib/(\\S+)/libclash.so")
         val availableAbi = Build.SUPPORTED_ABIS.toSet()
-        val apkAbi = sources
-            .asSequence()
-            .filter { File(it).exists() }
-            .flatMap { ZipFile(it).entries().asSequence() }
-            .mapNotNull { regexNativeLibrary.matchEntire(it.name) }
-            .mapNotNull { it.groups[1]?.value }
-            .toSet()
+        val apkAbi = mutableSetOf<String>()
+
+        for (source in sources) {
+            val file = File(source)
+            if (!file.exists()) continue
+
+            // Each ZipFile is closed here; previously it leaked an FD per APK.
+            ZipFile(file).use { zip ->
+                zip.entries().asSequence()
+                    .mapNotNull { regexNativeLibrary.matchEntire(it.name) }
+                    .mapNotNull { it.groups[1]?.value }
+                    .toCollection(apkAbi)
+            }
+        }
 
         availableAbi.intersect(apkAbi).isNotEmpty()
     } catch (e: Exception) {
         false
     }
 }
+
+private val regexNativeLibrary = Regex("lib/(\\S+)/libclash.so")

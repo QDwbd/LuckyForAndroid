@@ -152,7 +152,9 @@ class MainActivity : BaseActivity<MainDesign>() {
         }
 
         lastConnectionSample.clear()
-        lastConnectionSample.putAll(connections.associate { it.address to (it.upload to it.download) })
+        connections.forEach {
+            lastConnectionSample[it.address] = it.upload to it.download
+        }
         lastSampleTime = now
 
         setConnections(entries)

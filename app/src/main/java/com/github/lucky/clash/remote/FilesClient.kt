@@ -22,19 +22,21 @@ class FilesClient(private val context: Context) {
             val lastModified = cursor.getColumnIndex(DC.Document.COLUMN_LAST_MODIFIED)
             val mimeTypeIndex = cursor.getColumnIndex(DC.Document.COLUMN_MIME_TYPE)
 
-            cursor.moveToFirst()
+            val files = mutableListOf<File>()
+            while (cursor.moveToNext()) {
+                files.add(
+                    File(
+                        id = cursor.getString(idIndex),
+                        name = cursor.getString(nameIndex),
+                        size = cursor.getLong(sizeIndex),
+                        lastModified = cursor.getLong(lastModified),
+                        isDirectory = cursor.getString(mimeTypeIndex) == DC.Document.MIME_TYPE_DIR,
+                    )
+                )
+            }
+            files.sortWith(compareBy({ !it.isDirectory }, { it.name }))
 
-            List(cursor.count) {
-                File(
-                    id = cursor.getString(idIndex),
-                    name = cursor.getString(nameIndex),
-                    size = cursor.getLong(sizeIndex),
-                    lastModified = cursor.getLong(lastModified),
-                    isDirectory = cursor.getString(mimeTypeIndex) == DC.Document.MIME_TYPE_DIR,
-                ).also {
-                    cursor.moveToNext()
-                }
-            }.sortedWith(compareBy({ !it.isDirectory }, { it.name }))
+            files
         } ?: emptyList()
     }
 

@@ -1,6 +1,7 @@
 package com.github.lucky.clash.service
 
 import android.content.Context
+import com.github.lucky.clash.common.log.Log
 import com.github.lucky.clash.service.data.Database
 import com.github.lucky.clash.service.data.Imported
 import com.github.lucky.clash.service.data.ImportedDao
@@ -13,16 +14,16 @@ import com.github.lucky.clash.service.store.ServiceStore
 import com.github.lucky.clash.service.util.directoryLastModified
 import com.github.lucky.clash.service.util.generateProfileUUID
 import com.github.lucky.clash.service.util.importedDir
+import com.github.lucky.clash.service.util.parseSubscriptionUserinfo
 import com.github.lucky.clash.service.util.pendingDir
 import com.github.lucky.clash.service.util.sendProfileChanged
+import com.github.lucky.clash.service.util.subscriptionClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.FileNotFoundException
-import java.math.BigDecimal
 import java.util.*
 
 class ProfileManager(private val context: Context) : IProfileManager,
@@ -137,45 +138,17 @@ class ProfileManager(private val context: Context) : IProfileManager,
     }
 
     suspend fun updateFlow(old: Imported) {
-        val client = OkHttpClient()
         try {
             val request = Request.Builder()
                 .url(old.source)
                 .header("User-Agent", "ClashforWindows/0.19.23")
                 .build()
 
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful || response.headers["subscription-userinfo"] == null) return
+            subscriptionClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return
 
-                var upload: Long = 0
-                var download: Long = 0
-                var total: Long = 0
-                var expire: Long = 0
-
-                val userinfo = response.headers["subscription-userinfo"]
-                if (response.isSuccessful && userinfo != null) {
-
-                    val flags = userinfo.split(";")
-                    for (flag in flags) {
-                        val info = flag.split("=")
-                        when {
-                            info[0].contains("upload") && info[1].isNotEmpty() -> upload =
-                                BigDecimal(info[1]).longValueExact()
-
-                            info[0].contains("download") && info[1].isNotEmpty() -> download =
-                                BigDecimal(info[1]).longValueExact()
-
-                            info[0].contains("total") && info[1].isNotEmpty() ->  total =
-                                BigDecimal(info[1]).longValueExact()
-
-                            info[0].contains("expire") && info[1].isNotEmpty() -> {
-                                if (info[1].isNotEmpty()) {
-                                    expire = (info[1].toDouble()*1000).toLong()
-                                }
-                            }
-                        }
-                    }
-                }
+                val userinfo = response.headers["subscription-userinfo"] ?: return
+                val info = parseSubscriptionUserinfo(userinfo)
 
                 val new = Imported(
                     old.uuid,
@@ -183,26 +156,20 @@ class ProfileManager(private val context: Context) : IProfileManager,
                     old.type,
                     old.source,
                     old.interval,
-                    upload,
-                    download,
-                    total,
-                    expire,
-                    old?.createdAt ?: System.currentTimeMillis()
+                    info.upload,
+                    info.download,
+                    info.total,
+                    info.expire,
+                    old.createdAt
                 )
 
-                if (old != null) {
-                    ImportedDao().update(new)
-                } else {
-                    ImportedDao().insert(new)
-                }
+                ImportedDao().update(new)
 
                 PendingDao().remove(new.uuid)
                 context.sendProfileChanged(new.uuid)
-                // println(response.body!!.string())
             }
-
         } catch (e: Exception) {
-            System.out.println(e)
+            Log.w("Update subscription info: $e", e)
         }
     }
 
@@ -233,7 +200,10 @@ class ProfileManager(private val context: Context) : IProfileManager,
             (ImportedDao().queryAllUUIDs() + PendingDao().queryAllUUIDs()).distinct()
         }
 
-        return uuids.mapNotNull { resolveProfile(it) }
+        // Read the active profile once instead of once per profile.
+        val active = store.activeProfile
+
+        return uuids.mapNotNull { resolveProfile(it, active) }
     }
 
     override suspend fun queryActive(): Profile? {
@@ -251,10 +221,13 @@ class ProfileManager(private val context: Context) : IProfileManager,
     }
 
     private suspend fun resolveProfile(uuid: UUID): Profile? {
+        return resolveProfile(uuid, store.activeProfile)
+    }
+
+    private suspend fun resolveProfile(uuid: UUID, active: UUID?): Profile? {
         val imported = ImportedDao().queryByUUID(uuid)
         val pending = PendingDao().queryByUUID(uuid)
 
-        val active = store.activeProfile
         val name = pending?.name ?: imported?.name ?: return null
         val type = pending?.type ?: imported?.type ?: return null
         val source = pending?.source ?: imported?.source ?: return null

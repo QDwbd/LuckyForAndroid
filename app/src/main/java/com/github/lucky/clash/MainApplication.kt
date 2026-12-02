@@ -10,9 +10,6 @@ import com.github.lucky.clash.service.util.sendServiceRecreated
 import com.github.lucky.clash.util.clashDir
 import java.io.File
 import java.io.FileOutputStream
-import java.io.IOException
-import java.io.InputStream
-import java.io.OutputStream
 
 
 @Suppress("unused")
@@ -43,22 +40,28 @@ class MainApplication : Application() {
 
         val geoipFile = File(clashDir, "geoip.metadb")
         if(!geoipFile.exists()) {
-            FileOutputStream(geoipFile).use {
-                assets.open("geoip.metadb").copyTo(it);
+            FileOutputStream(geoipFile).use { output ->
+                assets.open("geoip.metadb").use { input ->
+                    input.copyTo(output)
+                }
             }
         }
 
         val geositeFile = File(clashDir, "geosite.dat")
         if(!geositeFile.exists()) {
-            FileOutputStream(geositeFile).use {
-                assets.open("geosite.dat").copyTo(it);
+            FileOutputStream(geositeFile).use { output ->
+                assets.open("geosite.dat").use { input ->
+                    input.copyTo(output)
+                }
             }
         }
-        
+
         val ASNFile = File(clashDir, "ASN.mmdb")
         if(!ASNFile.exists()) {
-            FileOutputStream(ASNFile).use {
-                assets.open("ASN.mmdb").copyTo(it);
+            FileOutputStream(ASNFile).use { output ->
+                assets.open("ASN.mmdb").use { input ->
+                    input.copyTo(output)
+                }
             }
         }
     }

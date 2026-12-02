@@ -47,7 +47,7 @@ class LogcatActivity : BaseActivity<LogcatDesign>() {
 
     private suspend fun mainLocalFile(file: LogFile) {
         val messages = try {
-            LogcatReader(this, file).readAll()
+            LogcatReader(this, file).use { it.readAll() }
         } catch (e: Exception) {
             Log.e("Fail to read log file ${file.fileName}: ${e.message}")
             return showInvalid()
@@ -169,9 +169,14 @@ class LogcatActivity : BaseActivity<LogcatDesign>() {
                         it.writeHeader(file.date)
 
                         messages.forEachIndexed { idx, msg ->
-                            configure {
-                                isIndeterminate = false
-                                progress = idx
+                            // One Main-thread hop + one animated progress update
+                            // per line dominated export time; update every 100
+                            // lines (and on the last one) instead.
+                            if (idx % 100 == 0 || idx == messages.size - 1) {
+                                configure {
+                                    isIndeterminate = false
+                                    progress = idx
+                                }
                             }
 
                             it.writeMessage(msg)

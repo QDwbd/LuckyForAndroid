@@ -81,7 +81,10 @@ func patchDns(cfg *config.RawConfig, _ string) error {
 	}
 
 	if cfg.ClashForAndroid.AppendSystemDNS {
-		cfg.DNS.NameServer = append(cfg.DNS.NameServer, "system://")
+		// Copy first: when DNS was disabled above, NameServer aliases the
+		// package-level defaultNameServers slice, and a plain append would
+		// write "system://" into that shared backing array.
+		cfg.DNS.NameServer = append(append([]string{}, cfg.DNS.NameServer...), "system://")
 	}
 
 	return nil

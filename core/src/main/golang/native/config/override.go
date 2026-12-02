@@ -31,6 +31,8 @@ func ReadOverride(slot OverrideSlot) string {
 			return defaultPersistOverride
 		}
 
+		defer file.Close()
+
 		buf, err := io.ReadAll(file)
 		if err != nil {
 			return defaultPersistOverride
@@ -51,6 +53,8 @@ func WriteOverride(slot OverrideSlot, content string) {
 		if err != nil {
 			return
 		}
+
+		defer file.Close()
 
 		_, err = file.Write([]byte(content))
 	case OverrideSlotSession:

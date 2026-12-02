@@ -26,6 +26,8 @@ class ProfileWorker : BaseService() {
     private val service: ProfileWorker
         get() = this
 
+    private val notificationManager by lazy { NotificationManagerCompat.from(this) }
+
     private val jobs = mutableListOf<Job>()
 
     override fun onCreate() {
@@ -96,7 +98,7 @@ class ProfileWorker : BaseService() {
     }
 
     private fun createChannels() {
-        NotificationManagerCompat.from(this).createNotificationChannelsCompat(
+        notificationManager.createNotificationChannelsCompat(
             listOf(
                 NotificationChannelCompat.Builder(
                     SERVICE_CHANNEL,
@@ -140,13 +142,13 @@ class ProfileWorker : BaseService() {
             .setGroup(STATUS_CHANNEL)
             .build()
 
-        NotificationManagerCompat.from(applicationContext)
+        notificationManager
             .notify(id, notification)
         try {
             block()
         } finally {
             withContext(NonCancellable) {
-                NotificationManagerCompat.from(applicationContext)
+                notificationManager
                     .cancel(id)
             }
         }
@@ -177,7 +179,7 @@ class ProfileWorker : BaseService() {
             .setContentText(getString(R.string.format_update_complete, name))
             .build()
 
-        NotificationManagerCompat.from(this)
+        notificationManager
             .notify(id, notification)
 
         sendProfileUpdateCompleted(uuid)
@@ -194,7 +196,7 @@ class ProfileWorker : BaseService() {
             .setStyle(NotificationCompat.BigTextStyle().bigText(content))
             .build()
 
-        NotificationManagerCompat.from(this)
+        notificationManager
             .notify(id, notification)
 
         sendProfileUpdateFailed(uuid, reason)

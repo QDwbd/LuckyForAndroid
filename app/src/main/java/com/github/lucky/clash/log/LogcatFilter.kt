@@ -16,10 +16,8 @@ class LogcatFilter(output: Writer, private val context: Context) : BufferedWrite
         val time = message.time.format(context, includeDate = false)
         val level = message.level.name
 
-        appendLine(FORMAT.format(time, level, message.message))
-    }
-
-    companion object {
-        private const val FORMAT = "%12s %7s: %s"
+        // Same output as "%12s %7s: %s" without String.format's per-line
+        // Formatter allocation; %Ns never truncates, neither does padStart.
+        appendLine("${time.padStart(12)} ${level.padStart(7)}: ${message.message}")
     }
 }

@@ -123,19 +123,30 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
     private fun TunModule.open() {
         val store = ServiceStore(self)
 
+        // Snapshot the settings once: the values cannot change mid-open, so
+        // re-reading SharedPreferences for every branch below is pure overhead.
+        val allowIpv6 = store.allowIpv6
+        val bypassPrivateNetwork = store.bypassPrivateNetwork
+        val systemProxy = store.systemProxy
+        val allowBypass = store.allowBypass
+        val tunStackMode = store.tunStackMode
+        val dnsHijacking = store.dnsHijacking
+        val accessControlMode = store.accessControlMode
+        val accessControlPackages = store.accessControlPackages
+
         val device = with(Builder()) {
             // Interface address
             addAddress(TUN_GATEWAY, TUN_SUBNET_PREFIX)
-            if (store.allowIpv6) {
+            if (allowIpv6) {
                 addAddress(TUN_GATEWAY6, TUN_SUBNET_PREFIX6)
             }
 
             // Route
-            if (store.bypassPrivateNetwork) {
+            if (bypassPrivateNetwork) {
                 resources.getStringArray(R.array.bypass_private_route).map(::parseCIDR).forEach {
                     addRoute(it.ip, it.prefix)
                 }
-                if (store.allowIpv6) {
+                if (allowIpv6) {
                     resources.getStringArray(R.array.bypass_private_route6).map(::parseCIDR).forEach {
                         addRoute(it.ip, it.prefix)
                     }
@@ -143,26 +154,26 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
 
                 // Route of virtual DNS
                 addRoute(TUN_DNS, 32)
-                if (store.allowIpv6) {
+                if (allowIpv6) {
                     addRoute(TUN_DNS6, 128)
                 }
             } else {
                 addRoute(NET_ANY, 0)
-                if (store.allowIpv6) {
+                if (allowIpv6) {
                     addRoute(NET_ANY6, 0)
                 }
             }
 
             // Access Control
-            when (store.accessControlMode) {
+            when (accessControlMode) {
                 AccessControlMode.AcceptAll -> Unit
                 AccessControlMode.AcceptSelected -> {
-                    (store.accessControlPackages + packageName).forEach {
+                    (accessControlPackages + packageName).forEach {
                         runCatching { addAllowedApplication(it) }
                     }
                 }
                 AccessControlMode.DenySelected -> {
-                    (store.accessControlPackages - packageName).forEach {
+                    (accessControlPackages - packageName).forEach {
                         runCatching { addDisallowedApplication(it) }
                     }
                 }
@@ -179,7 +190,7 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
 
             // Virtual Dns Server
             addDnsServer(TUN_DNS)
-            if (store.allowIpv6) {
+            if (allowIpv6) {
                 addDnsServer(TUN_DNS6)
             }
 
@@ -199,29 +210,29 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
             }
 
             // System Proxy
-            if (Build.VERSION.SDK_INT >= 29 && store.systemProxy) {
+            if (Build.VERSION.SDK_INT >= 29 && systemProxy) {
                 listenHttp()?.let {
                     setHttpProxy(
                         ProxyInfo.buildDirectProxy(
                             it.address.hostAddress,
                             it.port,
-                            HTTP_PROXY_BLACK_LIST + if (store.bypassPrivateNetwork) HTTP_PROXY_LOCAL_LIST else emptyList()
+                            HTTP_PROXY_BLACK_LIST + if (bypassPrivateNetwork) HTTP_PROXY_LOCAL_LIST else emptyList()
                         )
                     )
                 }
             }
 
-            if (store.allowBypass) {
+            if (allowBypass) {
                 allowBypass()
             }
 
             TunModule.TunDevice(
                 fd = establish()?.detachFd()
                     ?: throw NullPointerException("Establish VPN rejected by system"),
-                stack = store.tunStackMode,
-                gateway = "$TUN_GATEWAY/$TUN_SUBNET_PREFIX" + if (store.allowIpv6) ",$TUN_GATEWAY6/$TUN_SUBNET_PREFIX6" else "",
-                portal = TUN_PORTAL + if (store.allowIpv6) ",$TUN_PORTAL6" else "",
-                dns = if (store.dnsHijacking) NET_ANY else (TUN_DNS + if (store.allowIpv6) ",$TUN_DNS6" else ""),
+                stack = tunStackMode,
+                gateway = "$TUN_GATEWAY/$TUN_SUBNET_PREFIX" + if (allowIpv6) ",$TUN_GATEWAY6/$TUN_SUBNET_PREFIX6" else "",
+                portal = TUN_PORTAL + if (allowIpv6) ",$TUN_PORTAL6" else "",
+                dns = if (dnsHijacking) NET_ANY else (TUN_DNS + if (allowIpv6) ",$TUN_DNS6" else ""),
             )
         }
 

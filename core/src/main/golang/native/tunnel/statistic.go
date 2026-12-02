@@ -29,9 +29,10 @@ type ConnectionTraffic struct {
 // 仅返回有流量的地址（上传和下载累计字节数不全为 0），供调用方（Android 端）对相邻
 // 两次结果做差值，换算成实时网速。
 func QueryConnections() []ConnectionTraffic {
-	byAddr := make(map[string]*ConnectionTraffic)
-
 	snapshot := statistic.DefaultManager.Snapshot()
+
+	byAddr := make(map[string]*ConnectionTraffic, len(snapshot.Connections))
+
 	for _, info := range snapshot.Connections {
 		if info == nil || info.Metadata == nil {
 			continue

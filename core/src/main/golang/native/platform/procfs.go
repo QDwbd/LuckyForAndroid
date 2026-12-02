@@ -4,6 +4,7 @@ package platform
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
@@ -51,19 +52,29 @@ func QuerySocketUidFromProcFs(source, _ net.Addr) int {
 		return -1
 	}
 
-	uid := doQuery(path+"6", sIP, sPort)
+	uid := doQuery(path+"6", formatLocalAddress(sIP, sPort))
 	if uid == -1 {
 		sIP = sIP.To4()
 		if sIP == nil {
 			return -1
 		}
-		uid = doQuery(path, sIP, sPort)
+		uid = doQuery(path, formatLocalAddress(sIP, sPort))
 	}
 
 	return uid
 }
 
-func doQuery(path string, sIP net.IP, sPort int) int {
+// formatLocalAddress renders an address the way /proc/net/tcp* stores it
+// ("<hex-ip>:<hex-port>"), built once per query instead of once per line.
+func formatLocalAddress(sIP net.IP, sPort int) string {
+	var bytes [2]byte
+
+	binary.BigEndian.PutUint16(bytes[:], uint16(sPort))
+
+	return fmt.Sprintf("%s:%s", hex.EncodeToString(nativeEndianIP(sIP)), hex.EncodeToString(bytes[:]))
+}
+
+func doQuery(path string, local string) int {
 	file, err := os.Open(path)
 	if err != nil {
 		return -1
@@ -73,11 +84,7 @@ func doQuery(path string, sIP net.IP, sPort int) int {
 
 	reader := bufio.NewReader(file)
 
-	var bytes [2]byte
-
-	binary.BigEndian.PutUint16(bytes[:], uint16(sPort))
-
-	local := fmt.Sprintf("%s:%s", hex.EncodeToString(nativeEndianIP(sIP)), hex.EncodeToString(bytes[:]))
+	target := []byte(local)
 
 	for {
 		row, _, err := reader.ReadLine()
@@ -85,14 +92,16 @@ func doQuery(path string, sIP net.IP, sPort int) int {
 			return -1
 		}
 
-		fields := strings.Fields(string(row))
+		// Compare on the raw []byte row: strings.Fields(string(row)) copied
+		// every line and allocated a slice plus substrings per line.
+		fields := bytes.Fields(row)
 
 		if len(fields) <= netIndexOfLocal || len(fields) <= netIndexOfUid {
 			continue
 		}
 
-		if strings.EqualFold(local, fields[netIndexOfLocal]) {
-			uid, err := strconv.Atoi(fields[netIndexOfUid])
+		if bytes.EqualFold(target, fields[netIndexOfLocal]) {
+			uid, err := strconv.Atoi(string(fields[netIndexOfUid]))
 			if err != nil {
 				return -1
 			}

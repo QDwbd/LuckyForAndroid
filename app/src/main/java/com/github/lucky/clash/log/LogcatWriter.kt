@@ -16,10 +16,8 @@ class LogcatWriter(context: Context) : AutoCloseable {
     }
 
     fun appendMessage(message: LogMessage) {
-        writer.appendLine(FORMAT.format(message.time.time, message.level.name, message.message))
-    }
-
-    companion object {
-        private const val FORMAT = "%d:%s:%s"
+        // Same output as "%d:%s:%s", without paying for String.format's
+        // format-string parsing on every log line.
+        writer.appendLine("${message.time.time}:${message.level.name}:${message.message}")
     }
 }

@@ -162,12 +162,13 @@ func PatchSelector(selector, name string) bool {
 }
 
 func convertProxies(proxies []C.Proxy, uiSubtitlePattern *regexp2.Regexp) []*Proxy {
-	result := make([]*Proxy, 0, 128)
+	result := make([]*Proxy, 0, len(proxies))
 
 	for _, p := range proxies {
 		name := p.Name()
 		title := name
-		subtitle := p.Type().String()
+		typ := p.Type().String()
+		subtitle := typ
 
 		if uiSubtitlePattern != nil {
 			if _, ok := p.Adapter().(outboundgroup.ProxyGroup); !ok {
@@ -191,7 +192,7 @@ func convertProxies(proxies []C.Proxy, uiSubtitlePattern *regexp2.Regexp) []*Pro
 			Name:     name,
 			Title:    strings.TrimSpace(title),
 			Subtitle: strings.TrimSpace(subtitle),
-			Type:     p.Type().String(),
+			Type:     typ,
 			Delay:    int(p.LastDelayForTestUrl(testURL)),
 		})
 	}
@@ -199,13 +200,18 @@ func convertProxies(proxies []C.Proxy, uiSubtitlePattern *regexp2.Regexp) []*Pro
 }
 
 func collectProviders(providers []provider.ProxyProvider, uiSubtitlePattern *regexp2.Regexp) []*Proxy {
-	result := make([]*Proxy, 0, 128)
+	count := 0
+	for _, p := range providers {
+		count += len(p.Proxies())
+	}
+	result := make([]*Proxy, 0, count)
 
 	for _, p := range providers {
 		for _, px := range p.Proxies() {
 			name := px.Name()
 			title := name
-			subtitle := px.Type().String()
+			typ := px.Type().String()
+			subtitle := typ
 
 			if uiSubtitlePattern != nil {
 				if _, ok := px.Adapter().(outboundgroup.ProxyGroup); !ok {
@@ -230,7 +236,7 @@ func collectProviders(providers []provider.ProxyProvider, uiSubtitlePattern *reg
 				Name:     name,
 				Title:    strings.TrimSpace(title),
 				Subtitle: strings.TrimSpace(subtitle),
-				Type:     px.Type().String(),
+				Type:     typ,
 				Delay:    int(px.LastDelayForTestUrl(testURL)),
 			})
 		}

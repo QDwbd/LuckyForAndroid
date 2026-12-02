@@ -20,20 +20,26 @@ class LogcatReader(context: Context, file: LogFile) : AutoCloseable {
         return reader.lineSequence()
             .map { it.trim() }
             .filter { !it.startsWith("#") }
-            .map { it.split(":", limit = 3) }
-            .map {
-                val time = it[0].toLongOrNull()?.let { Date(it) } ?: lastTime
-                val logMessage = if (it[0].toLongOrNull() != null) {
+            .map { line -> line to line.split(":", limit = 3) }
+            .map { (line, parts) ->
+                // Parse the timestamp once; a line without all three fields
+                // (or with an unknown level) is a plain message, not a crash.
+                // The else branch reuses the trimmed line itself instead of
+                // splitting it apart and joining it back together.
+                val firstAsLong = parts.getOrNull(0)?.toLongOrNull()
+                val time = firstAsLong?.let { Date(it) } ?: lastTime
+                val logMessage = if (firstAsLong != null && parts.size >= 3) {
                     LogMessage(
                         time = time,
-                        level = LogMessage.Level.valueOf(it[1]),
-                        message = it[2]
+                        level = runCatching { LogMessage.Level.valueOf(parts[1]) }
+                            .getOrDefault(LogMessage.Level.Warning),
+                        message = parts[2]
                     )
                 } else {
                     LogMessage(
                         time = time,
                         level = LogMessage.Level.Warning, // or any default level
-                        message = it.joinToString(":")
+                        message = line
                     )
                 }
                 lastTime = time

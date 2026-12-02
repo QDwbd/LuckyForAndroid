@@ -49,6 +49,7 @@ class NetworkObserveModule(service: Service) : Module<Network?>(service) {
 
         try {
             val networks = mutableSetOf<Network>()
+            var lastDns: List<String>? = null
 
             while (true) {
                 val action = actions.receive()
@@ -73,9 +74,15 @@ class NetworkObserveModule(service: Service) : Module<Network?>(service) {
                     connectivity?.resolveDns(network) ?: emptyList()
                 }
 
-                Clash.notifyDnsChanged(dns)
+                // Link-property changes arrive often; only bother the native
+                // core (and the log) when the resulting DNS set actually moved.
+                if (dns != lastDns) {
+                    lastDns = dns
 
-                Log.d("DNS: $dns")
+                    Clash.notifyDnsChanged(dns)
+
+                    Log.d("DNS: $dns")
+                }
 
                 if (resolveDefault) {
                     val network = networks.maxByOrNull { net ->

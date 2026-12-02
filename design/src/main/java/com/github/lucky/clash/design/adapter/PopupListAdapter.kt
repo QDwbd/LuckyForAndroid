@@ -18,6 +18,13 @@ class PopupListAdapter(
     private val colorPrimary = context.resolveThemedColor(com.google.android.material.R.attr.colorPrimary)
     private val colorOnPrimary = context.resolveThemedColor(com.google.android.material.R.attr.colorOnPrimary)
     private val colorControlNormal = context.resolveThemedColor(com.google.android.material.R.attr.colorControlNormal)
+    // Selected-row background, computed once instead of per row per bind.
+    private val selectedBackground = Color.argb(
+        200,
+        Color.red(colorPrimary),
+        Color.green(colorPrimary),
+        Color.blue(colorPrimary)
+    )
 
     override fun getCount(): Int {
         return texts.size
@@ -35,19 +42,15 @@ class PopupListAdapter(
         val view = convertView ?: context.layoutInflater
             .inflate(android.R.layout.simple_list_item_1, parent, false)
 
-        val text: TextView = view.findViewById(android.R.id.text1)
+        // Reused rows keep their TextView in the tag instead of looking it
+        // up with findViewById on every bind.
+        val text: TextView = view.tag as? TextView
+            ?: view.findViewById<TextView>(android.R.id.text1).also { view.tag = it }
 
         text.text = texts[position]
 
         if (position == selected) {
-            text.setBackgroundColor(
-                Color.argb(
-                    200,
-                    Color.red(colorPrimary),
-                    Color.green(colorPrimary),
-                    Color.blue(colorPrimary)
-                )
-            )
+            text.setBackgroundColor(selectedBackground)
             text.setTextColor(colorOnPrimary)
         } else {
             text.setBackgroundColor(Color.TRANSPARENT)

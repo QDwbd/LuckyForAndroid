@@ -112,6 +112,12 @@ class AccessControlDesign(
             while (isActive) {
                 filter.receive()
 
+                // Debounce before filtering: the delay used to sit after the
+                // work, so every keystroke filtered the whole list first.
+                // The CONFLATED channel coalesces keystrokes typed during
+                // the wait.
+                delay(200)
+
                 val keyword = binding.keywordView.text?.toString() ?: ""
 
                 val apps: List<AppInfo> = if (keyword.isEmpty()) {
@@ -126,8 +132,6 @@ class AccessControlDesign(
                 }
 
                 adapter.patchDataSet(adapter::apps, apps, false, AppInfo::packageName)
-
-                delay(200)
             }
         }
     }

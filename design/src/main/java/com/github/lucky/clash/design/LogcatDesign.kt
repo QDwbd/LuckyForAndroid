@@ -37,10 +37,23 @@ class LogcatDesign(
 
     suspend fun patchMessages(messages: List<LogMessage>, removed: Int, appended: Int) {
         withContext(Dispatchers.Main) {
+            // The old code notified the insertion first, starting at the NEW
+            // size (past the last item), and never clamped the counts — for a
+            // full snapshot `appended` can exceed the list size. Removals
+            // come from the start of the old list, insertions land at the
+            // end of the new one: newSize - appended.
+            val removedCount = removed.coerceIn(0, adapter.messages.size)
+            val insertedCount = appended.coerceIn(0, messages.size)
+            val insertedStart = (messages.size - insertedCount).coerceAtLeast(0)
+
             adapter.messages = messages
 
-            adapter.notifyItemRangeInserted(adapter.messages.size, appended)
-            adapter.notifyItemRangeRemoved(0, removed)
+            if (removedCount > 0) {
+                adapter.notifyItemRangeRemoved(0, removedCount)
+            }
+            if (insertedCount > 0) {
+                adapter.notifyItemRangeInserted(insertedStart, insertedCount)
+            }
 
             if (streaming && binding.recyclerList.isTop) {
                 binding.recyclerList.scrollToPosition(messages.size - 1)

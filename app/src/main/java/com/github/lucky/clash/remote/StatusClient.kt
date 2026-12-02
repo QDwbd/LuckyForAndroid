@@ -7,13 +7,13 @@ import com.github.lucky.clash.common.log.Log
 import com.github.lucky.clash.service.StatusProvider
 
 class StatusClient(private val context: Context) {
-    private val uri: Uri
-        get() {
-            return Uri.Builder()
-                .scheme("content")
-                .authority(Authorities.STATUS_PROVIDER)
-                .build()
-        }
+    // Built once per client instead of on every call.
+    private val uri: Uri by lazy {
+        Uri.Builder()
+            .scheme("content")
+            .authority(Authorities.STATUS_PROVIDER)
+            .build()
+    }
 
     fun currentProfile(): String? {
         return try {

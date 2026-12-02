@@ -61,7 +61,9 @@ class ConfigurationModule(service: Service) : Module<ConfigurationModule.LoadExc
                     .filterNot { Clash.patchSelector(it.proxy, it.selected) }
                     .map { it.proxy }
 
-                SelectionDao().removeSelections(active.uuid, remove)
+                if (remove.isNotEmpty()) {
+                    SelectionDao().removeSelections(active.uuid, remove)
+                }
 
                 StatusProvider.currentProfile = active.name
 

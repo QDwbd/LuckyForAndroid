@@ -7,8 +7,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.net.InetSocketAddress
 
@@ -49,14 +47,7 @@ object Clash {
     }
 
     fun queryConnections(): List<ConnectionTraffic> {
-        val connections = Json.Default.decodeFromString(
-            JsonArray.serializer(),
-            Bridge.nativeQueryConnections()
-        )
-
-        return connections.map {
-            Json.Default.decodeFromJsonElement(ConnectionTraffic.serializer(), it)
-        }
+        return Json.Default.decodeFromString(Bridge.nativeQueryConnections())
     }
 
     fun notifyDnsChanged(dns: List<String>) {
@@ -110,16 +101,7 @@ object Clash {
     }
 
     fun queryGroupNames(excludeNotSelectable: Boolean): List<String> {
-        val names = Json.Default.decodeFromString(
-            JsonArray.serializer(),
-            Bridge.nativeQueryGroupNames(excludeNotSelectable)
-        )
-
-        return names.map {
-            require(it.jsonPrimitive.isString)
-
-            it.jsonPrimitive.content
-        }
+        return Json.Default.decodeFromString(Bridge.nativeQueryGroupNames(excludeNotSelectable))
     }
 
     fun queryGroup(name: String, sort: ProxySort): ProxyGroup {
@@ -181,12 +163,7 @@ object Clash {
     }
 
     fun queryProviders(): List<Provider> {
-        val providers =
-            Json.Default.decodeFromString(JsonArray.serializer(), Bridge.nativeQueryProviders())
-
-        return List(providers.size) {
-            Json.Default.decodeFromJsonElement(Provider.serializer(), providers[it])
-        }
+        return Json.Default.decodeFromString(Bridge.nativeQueryProviders())
     }
 
     fun updateProvider(type: Provider.Type, name: String): CompletableDeferred<Unit> {
