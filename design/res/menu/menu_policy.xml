@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:title="@string/mode">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item
+                    android:id="@+id/dont_modify"
+                    android:title="@string/dont_modify" />
+                <item
+                    android:id="@+id/direct_mode"
+                    android:title="@string/direct_mode" />
+                <item
+                    android:id="@+id/global_mode"
+                    android:title="@string/global_mode" />
+                <item
+                    android:id="@+id/rule_mode"
+                    android:title="@string/rule_mode" />
+            </group>
+        </menu>
+    </item>
+</menu>

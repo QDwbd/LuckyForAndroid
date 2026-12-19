@@ -1,0 +1,806 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="self"
+            type="lucky.design.MainDesign" />
+        <variable
+            name="luckyRunning"
+            type="boolean" />
+        <variable
+            name="mode"
+            type="String" />
+        <variable
+            name="profileName"
+            type="String" />
+        <variable
+            name="hasProviders"
+            type="boolean" />
+        <variable
+            name="selectedTab"
+            type="int" />
+
+        <import type="android.view.View" />
+        <import type="lucky.design.MainDesign.Request" />
+    </data>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingStart="@{self.surface.insets.start}"
+            android:paddingEnd="@{self.surface.insets.end}">
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:fillViewport="true"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="@{self.surface.insets.top}"
+                    android:paddingBottom="140dp">
+
+                    <!-- ===================== 分析 Tab ===================== -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="@{selectedTab == 0 ? View.VISIBLE : View.GONE}">
+
+                        <!-- 顶栏：日志 + 停止/启动 -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:onClick="@{() -> self.request(Request.OpenLogs.INSTANCE)}"
+                                app:cardBackgroundColor="?attr/colorSurface"
+                                app:cardCornerRadius="24dp"
+                                app:cardElevation="2dp">
+
+                                <ImageView
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@string/logs"
+                                    android:src="@drawable/ic_outline_article" />
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="1dp"
+                                android:layout_weight="1" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:layout_width="wrap_content"
+                                android:layout_height="48dp"
+                                android:minWidth="96dp"
+                                android:onClick="@{() -> self.request(Request.ToggleStatus.INSTANCE)}"
+                                android:text="@{luckyRunning ? @string/dashboard_stop : @string/dashboard_start}"
+                                android:textColor="@android:color/white"
+                                android:textSize="14sp"
+                                app:fabSize="mini"
+            app:backgroundTint="?attr/colorSecondary"
+                                app:cornerRadius="24dp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:text="@string/tab_analysis"
+                            android:textSize="30sp"
+                            android:textStyle="bold" />
+
+                        <!-- 全部连接 / 活跃连接 -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:id="@+id/total_connections_card"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:foreground="?attr/selectableItemBackground"
+                                android:onClick="@{() -> self.openAllConnections()}"
+                                app:cardBackgroundColor="?attr/colorSurface"
+                                app:cardCornerRadius="24dp"
+                                app:cardElevation="0dp"
+                                app:strokeColor="?attr/colorGlassBorder"
+                                app:strokeWidth="1dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:padding="16dp">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/dashboard_total_connections"
+                                        android:textSize="15sp" />
+
+                                    <TextView
+                                        android:id="@+id/total_connections"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="8dp"
+                                        android:text="0"
+                                        android:textColor="?android:attr/textColorSecondary"
+                                        android:textSize="14sp" />
+                                </LinearLayout>
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:id="@+id/active_connections_card"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="14dp"
+                                android:layout_weight="1"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:foreground="?attr/selectableItemBackground"
+                                android:onClick="@{() -> self.openActiveConnections()}"
+                                app:cardBackgroundColor="?attr/colorSurface"
+                                app:cardCornerRadius="24dp"
+                                app:cardElevation="0dp"
+                                app:strokeColor="?attr/colorGlassBorder"
+                                app:strokeWidth="1dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:padding="16dp">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/dashboard_active_connections"
+                                        android:textSize="15sp" />
+
+                                    <TextView
+                                        android:id="@+id/active_connections"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="8dp"
+                                        android:text="0"
+                                        android:textColor="?android:attr/textColorSecondary"
+                                        android:textSize="14sp" />
+                                </LinearLayout>
+                            </com.google.android.material.card.MaterialCardView>
+                        </LinearLayout>
+
+                        <!-- 网络 -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:text="@string/dashboard_network"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            app:cardBackgroundColor="?attr/colorSurface"
+                            app:cardCornerRadius="24dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="?attr/colorGlassBorder"
+                            app:strokeWidth="1dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="16dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal">
+
+                                    <LinearLayout
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+
+                                        <FrameLayout
+                                            android:layout_width="24dp"
+                                            android:layout_height="24dp"
+                                            android:background="@drawable/bg_dashboard_circle_green">
+
+                                            <ImageView
+                                                android:layout_width="16dp"
+                                                android:layout_height="16dp"
+                                                android:layout_gravity="center"
+                                                android:contentDescription="@null"
+                                                android:src="@drawable/ic_baseline_arrow_upward"
+                                                android:tint="@android:color/white" />
+                                        </FrameLayout>
+
+                                        <LinearLayout
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginStart="10dp"
+                                            android:orientation="vertical">
+
+                                            <TextView
+                                                android:id="@+id/upload_speed"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="0 KB/s"
+                                                android:textSize="16sp" />
+
+                                            <TextView
+                                                android:id="@+id/upload_total"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="0 B"
+                                                android:textColor="?android:attr/textColorSecondary"
+                                                android:textSize="13sp" />
+                                        </LinearLayout>
+                                    </LinearLayout>
+
+                                    <LinearLayout
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+
+                                        <FrameLayout
+                                            android:layout_width="24dp"
+                                            android:layout_height="24dp"
+                                            android:background="@drawable/bg_dashboard_circle_blue">
+
+                                            <ImageView
+                                                android:layout_width="16dp"
+                                                android:layout_height="16dp"
+                                                android:layout_gravity="center"
+                                                android:contentDescription="@null"
+                                                android:src="@drawable/ic_baseline_arrow_downward"
+                                                android:tint="@android:color/white" />
+                                        </FrameLayout>
+
+                                        <LinearLayout
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginStart="10dp"
+                                            android:orientation="vertical">
+
+                                            <TextView
+                                                android:id="@+id/download_speed"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="0 KB/s"
+                                                android:textSize="16sp" />
+
+                                            <TextView
+                                                android:id="@+id/download_total"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="0 B"
+                                                android:textColor="?android:attr/textColorSecondary"
+                                                android:textSize="13sp" />
+                                        </LinearLayout>
+                                    </LinearLayout>
+                                </LinearLayout>
+
+                                <lucky.design.view.TrafficChartView
+                                    android:id="@+id/traffic_chart"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="96dp"
+                                    android:layout_marginTop="10dp" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- 策略 -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:text="@string/dashboard_policy"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            app:cardBackgroundColor="?attr/colorSurface"
+                            app:cardCornerRadius="24dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="?attr/colorGlassBorder"
+                            app:strokeWidth="1dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="16dp">
+
+                                <lucky.design.view.DistributionBarView
+                                    android:id="@+id/policy_bar"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="16dp" />
+
+                                <TextView
+                                    android:id="@+id/policy_total"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="end"
+                                    android:layout_marginTop="6dp"
+                                    android:text="0 B"
+                                    android:textColor="?android:attr/textColorSecondary"
+                                    android:textSize="13sp" />
+
+                                <lucky.design.view.FlowLayout
+                                    android:id="@+id/policy_legend"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="10dp" />
+
+                                <TextView
+                                    android:id="@+id/policy_empty"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:text="@string/dashboard_empty"
+                                    android:textColor="?android:attr/textColorSecondary"
+                                    android:textSize="13sp" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- 规则 -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:text="@string/dashboard_rules"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <HorizontalScrollView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:clipToPadding="false"
+                            android:scrollbars="none">
+
+                            <LinearLayout
+                                android:id="@+id/rule_container"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal" />
+                        </HorizontalScrollView>
+
+                        <TextView
+                            android:id="@+id/rule_empty"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/dashboard_empty"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="13sp" />
+
+                        <!-- 主机名 -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:text="@string/dashboard_hosts"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            app:cardBackgroundColor="?attr/colorSurface"
+                            app:cardCornerRadius="24dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="?attr/colorGlassBorder"
+                            app:strokeWidth="1dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="16dp">
+
+                                <LinearLayout
+                                    android:id="@+id/host_container"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical" />
+
+                                <TextView
+                                    android:id="@+id/host_empty"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/dashboard_empty"
+                                    android:textColor="?android:attr/textColorSecondary"
+                                    android:textSize="13sp" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+                    </LinearLayout>
+
+                    <!-- ===================== 工具 Tab ===================== -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="@{selectedTab == 2 ? View.VISIBLE : View.GONE}">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:text="@string/tab_tools"
+                            android:textSize="30sp"
+                            android:textStyle="bold" />
+
+                        <lucky.design.view.LargeActionCard
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_card_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.OpenProfiles.INSTANCE)}"
+                            app:icon="@drawable/ic_baseline_view_list"
+                            app:subtext="@{profileName != null ? @string/format_profile_activated(profileName) : @string/not_selected}"
+                            app:text="@string/dashboard_current_profile" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.OpenProxy.INSTANCE)}"
+                            app:icon="@drawable/ic_dashboard_plane"
+                            app:subtext="@{mode}"
+                            app:text="@string/dashboard_mode_entry" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.OpenProviders.INSTANCE)}"
+                            android:visibility="@{luckyRunning &amp;&amp; hasProviders ? View.VISIBLE : View.GONE}"
+                            app:icon="@drawable/ic_baseline_swap_vertical_circle"
+                            app:text="@string/providers" />
+
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:text="@string/tool_group_network"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.OpenNetworkInfo.INSTANCE)}"
+                            app:icon="@drawable/ic_baseline_domain"
+                            app:text="@string/tool_network_info" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.OpenDnsQuery.INSTANCE)}"
+                            app:icon="@drawable/ic_baseline_search"
+                            app:text="@string/tool_dns_query" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.OpenConnectivity.INSTANCE)}"
+                            app:icon="@drawable/ic_baseline_flash_on"
+                            app:text="@string/tool_connectivity" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:text="@string/tool_group_kernel"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.OpenKernelStatus.INSTANCE)}"
+                            app:icon="@drawable/ic_baseline_adb"
+                            app:text="@string/tool_kernel_status" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.CloseAllConnections.INSTANCE)}"
+                            app:icon="@drawable/ic_baseline_close"
+                            app:text="@string/tool_close_all_connections" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.FlushDnsCache.INSTANCE)}"
+                            app:icon="@drawable/ic_baseline_clear_all"
+                            app:text="@string/tool_flush_dns_cache" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:text="@string/tool_group_data"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.OpenRules.INSTANCE)}"
+                            app:icon="@drawable/ic_baseline_view_list"
+                            app:text="@string/tool_rules" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.UpdateGeo.INSTANCE)}"
+                            app:icon="@drawable/ic_baseline_cloud_download"
+                            app:text="@string/tool_update_geo" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.OpenStorage.INSTANCE)}"
+                            app:icon="@drawable/ic_outline_folder"
+                            app:text="@string/tool_storage" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.OpenLocalProxy.INSTANCE)}"
+                            app:icon="@drawable/ic_baseline_swap_vert"
+                            app:text="@string/tool_local_proxy" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:text="@string/tool_group_other"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.OpenLogs.INSTANCE)}"
+                            app:icon="@drawable/ic_baseline_assignment"
+                            app:text="@string/logs" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.OpenHelp.INSTANCE)}"
+                            app:icon="@drawable/ic_baseline_help_center"
+                            app:text="@string/help" />
+
+                        <lucky.design.view.LargeActionLabel
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                            android:onClick="@{() -> self.request(Request.OpenAbout.INSTANCE)}"
+                            app:icon="@drawable/ic_baseline_info"
+                            app:text="@string/about" />
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
+
+            <!-- 底部悬浮胶囊导航 -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/bottom_navigation_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginBottom="@{self.surface.insets.bottom + 36}"
+                android:clipChildren="true"
+                android:clipToOutline="true"
+                app:cardBackgroundColor="?attr/colorSurface"
+                app:cardCornerRadius="32dp"
+                app:cardElevation="8dp"
+                app:cardPreventCornerOverlap="true">
+
+                <!-- 自写底栏：BottomNavigationView 在真机上图标/文字测量异常，不再用它 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="6dp">
+
+                    <LinearLayout
+                        android:id="@+id/nav_analysis"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="4dp"
+                        android:layout_marginVertical="6dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:id="@+id/nav_analysis_icon"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="@string/tab_analysis"
+                            android:src="@drawable/ic_dashboard_wave"
+                            app:tint="?attr/colorSecondary" />
+
+                        <TextView
+                            android:id="@+id/nav_analysis_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/tab_analysis"
+                            android:textColor="?attr/colorSecondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/nav_policy"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="4dp"
+                        android:layout_marginVertical="6dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:id="@+id/nav_policy_icon"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="@string/tab_policy"
+                            android:src="@drawable/ic_dashboard_plane"
+                            app:tint="#8E8E93" />
+
+                        <TextView
+                            android:id="@+id/nav_policy_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/tab_policy"
+                            android:textColor="#8E8E93"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/nav_tools"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="4dp"
+                        android:layout_marginVertical="6dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:id="@+id/nav_tools_icon"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="@string/tab_tools"
+                            android:src="@drawable/ic_dashboard_toolbox"
+                            app:tint="#8E8E93" />
+
+                        <TextView
+                            android:id="@+id/nav_tools_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/tab_tools"
+                            android:textColor="#8E8E93"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/nav_settings"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="4dp"
+                        android:layout_marginVertical="6dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:id="@+id/nav_settings_icon"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="@string/tab_settings"
+                            android:src="@drawable/ic_baseline_settings"
+                            app:tint="#8E8E93" />
+
+                        <TextView
+                            android:id="@+id/nav_settings_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/tab_settings"
+                            android:textColor="#8E8E93"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <!-- 右下 + 新建配置 -->
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="104dp"
+            android:contentDescription="@string/new_profile"
+            android:onClick="@{() -> self.request(Request.OpenNewProfile.INSTANCE)}"
+            android:src="@drawable/ic_baseline_add"
+            android:visibility="@{selectedTab == 0 ? View.VISIBLE : View.GONE}"
+            app:fabSize="mini"
+            app:backgroundTint="?attr/colorSecondary"
+            app:tint="@android:color/white" />
+    </FrameLayout>
+</layout>

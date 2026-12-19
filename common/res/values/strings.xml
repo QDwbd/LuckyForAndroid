@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_lucky_broadcasts">Receive Lucky Broadcasts</string>
+    <string name="receive_broadcasts_of_lucky">Receive broadcasts of Lucky services</string>
+    <string name="application_name_alpha">Lucky Alpha</string>
+    <string name="launch_name_alpha">Lucky Alpha</string>
+    <string name="application_name_stable">Lucky</string>
+    <string name="launch_name_stable">Lucky</string>
+</resources>

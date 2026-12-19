@@ -1,0 +1,50 @@
+package lucky.log
+
+import androidx.collection.CircularArray
+import lucky.core.model.LogMessage
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+class LogcatCache {
+    data class Snapshot(val messages: List<LogMessage>)
+
+    private val array = CircularArray<LogMessage>(CAPACITY)
+    private val lock = Mutex()
+
+    private var removed: Int = 0
+    private var appended: Int = 0
+
+    suspend fun append(msg: LogMessage) {
+        lock.withLock {
+            if (array.size() >= CAPACITY) {
+                array.removeFromStart(1)
+
+                removed++
+                appended--
+            }
+
+            array.addLast(msg)
+
+            appended++
+        }
+    }
+
+    suspend fun snapshot(full: Boolean): Snapshot? {
+        return lock.withLock {
+            if (!full && removed == 0 && appended == 0) {
+                return@withLock null
+            }
+
+            Snapshot(
+                List(array.size()) { array[it] }
+            ).also {
+                removed = 0
+                appended = 0
+            }
+        }
+    }
+
+    companion object {
+        const val CAPACITY = 128
+    }
+}
