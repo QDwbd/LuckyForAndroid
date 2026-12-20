@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receive_lucky_broadcasts">接收 Lucky 广播</string>
+    <string name="receive_broadcasts_of_lucky">接收来自 Lucky 内部的广播</string>
+    <string name="application_name_alpha">Lucky Alpha</string>
+    <string name="launch_name_alpha">Lucky Alpha</string>
+    <string name="application_name_stable">Lucky</string>
+    <string name="launch_name_stable">Lucky</string>
+</resources>

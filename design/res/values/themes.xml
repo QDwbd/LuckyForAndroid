@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppBottomSheetStyle" parent="Widget.Design.BottomSheet.Modal">
+        <item name="android:background">@drawable/bg_bottom_sheet</item>
+    </style>
+
+    <style name="AppFullScreenDialogLightBase" parent="Theme.MaterialComponents.Light.Dialog">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="paddingRightSystemWindowInsets">false</item>
+        <item name="paddingBottomSystemWindowInsets">false</item>
+        <item name="paddingLeftSystemWindowInsets">false</item>
+
+        <item name="colorPrimary">@color/color_lucky_light</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorControlNormal">@android:color/black</item>
+        <item name="colorGlassBorder">@color/glass_border_light</item>
+        <item name="colorGlassCard">@color/glass_card_light</item>
+        <item name="colorGlassNav">@color/glass_nav_light</item>
+        <item name="colorGlassNavStroke">@color/glass_nav_stroke_light</item>
+
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorSecondary">?attr/colorPrimary</item>
+        <item name="colorOnSecondary">?attr/colorOnPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColor">?attr/colorControlNormal</item>
+        <item name="android:windowBackground">@color/color_light_background</item>
+    </style>
+
+    <style name="AppFullScreenDialogDarkBase" parent="Theme.MaterialComponents.Dialog">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="paddingRightSystemWindowInsets">false</item>
+        <item name="paddingBottomSystemWindowInsets">false</item>
+        <item name="paddingLeftSystemWindowInsets">false</item>
+
+        <item name="colorPrimary">@color/color_lucky_dark</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSurface">@color/color_dark_surface</item>
+        <item name="colorGlassBorder">@color/glass_border_dark</item>
+        <item name="colorGlassCard">@color/glass_card_dark</item>
+        <item name="colorGlassNav">@color/glass_nav_dark</item>
+        <item name="colorGlassNavStroke">@color/glass_nav_stroke_dark</item>
+        <item name="android:windowBackground">@color/color_dark_background</item>
+
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorSecondary">?attr/colorPrimary</item>
+        <item name="colorOnSecondary">?attr/colorOnPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColor">?attr/colorControlNormal</item>
+    </style>
+
+    <style name="AppFullScreenDialogLight" parent="AppFullScreenDialogLightBase">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/color_system_ui_overlay</item>
+    </style>
+
+    <style name="AppFullScreenDialogDark" parent="AppFullScreenDialogDarkBase">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="AppBottomSheetDialogLightBase" parent="Theme.MaterialComponents.Light.BottomSheetDialog">
+        <item name="android:windowIsFloating">false</item>
+        <item name="paddingRightSystemWindowInsets">false</item>
+        <item name="paddingBottomSystemWindowInsets">false</item>
+        <item name="paddingLeftSystemWindowInsets">false</item>
+
+        <item name="colorPrimary">@color/color_lucky_light</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorControlNormal">@android:color/black</item>
+
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorSecondary">?attr/colorPrimary</item>
+        <item name="colorOnSecondary">?attr/colorOnPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColor">?attr/colorControlNormal</item>
+
+        <item name="bottomSheetStyle">@style/AppBottomSheetStyle</item>
+    </style>
+
+    <style name="AppBottomSheetDialogDarkBase" parent="Theme.MaterialComponents.BottomSheetDialog">
+        <item name="android:windowIsFloating">false</item>
+        <item name="paddingRightSystemWindowInsets">false</item>
+        <item name="paddingBottomSystemWindowInsets">false</item>
+        <item name="paddingLeftSystemWindowInsets">false</item>
+
+        <item name="colorPrimary">@color/color_lucky_dark</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSurface">@color/color_dark_surface</item>
+
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorSecondary">?attr/colorPrimary</item>
+        <item name="colorOnSecondary">?attr/colorOnPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColor">?attr/colorControlNormal</item>
+
+        <item name="bottomSheetStyle">@style/AppBottomSheetStyle</item>
+    </style>
+
+    <style name="AppBottomSheetDialogLight" parent="AppBottomSheetDialogLightBase">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/color_system_ui_overlay</item>
+    </style>
+
+    <style name="AppBottomSheetDialogDark" parent="AppBottomSheetDialogDarkBase">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="AppThemeLightBase" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="android:windowBackground">@color/color_light_background</item>
+        <item name="android:ambientShadowAlpha">0.08</item>
+        <item name="android:spotShadowAlpha">0.08</item>
+
+        <item name="colorPrimary">@color/color_lucky_light</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorControlNormal">@android:color/black</item>
+        <item name="colorGlassBorder">@color/glass_border_light</item>
+        <item name="colorGlassCard">@color/glass_card_light</item>
+        <item name="colorGlassNav">@color/glass_nav_light</item>
+        <item name="colorGlassNavStroke">@color/glass_nav_stroke_light</item>
+
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorSecondary">?attr/colorPrimary</item>
+        <item name="colorOnSecondary">?attr/colorOnPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColor">?attr/colorControlNormal</item>
+
+        <item name="bottomSheetDialogTheme">@style/AppBottomSheetDialogLight</item>
+        <item name="fullScreenDialogTheme">@style/AppFullScreenDialogLight</item>
+    </style>
+
+    <style name="AppThemeDarkBase" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="android:windowBackground">@color/color_dark_background</item>
+        <item name="android:ambientShadowAlpha">0.08</item>
+        <item name="android:spotShadowAlpha">0.08</item>
+
+        <item name="colorPrimary">@color/color_lucky_dark</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSurface">@color/color_dark_surface</item>
+        <item name="colorControlNormal">@android:color/white</item>
+        <item name="colorGlassBorder">@color/glass_border_dark</item>
+        <item name="colorGlassCard">@color/glass_card_dark</item>
+        <item name="colorGlassNav">@color/glass_nav_dark</item>
+        <item name="colorGlassNavStroke">@color/glass_nav_stroke_dark</item>
+
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorSecondary">?attr/colorPrimary</item>
+        <item name="colorOnSecondary">?attr/colorOnPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:textColor">?attr/colorControlNormal</item>
+
+        <item name="bottomSheetDialogTheme">@style/AppBottomSheetDialogDark</item>
+        <item name="fullScreenDialogTheme">@style/AppFullScreenDialogDark</item>
+    </style>
+
+    <style name="AppThemeLight" parent="AppThemeLightBase">
+        <item name="android:statusBarColor">@color/color_system_ui_overlay</item>
+        <item name="android:navigationBarColor">@color/color_system_ui_overlay</item>
+    </style>
+
+    <style name="AppThemeDark" parent="AppThemeDarkBase">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <style name="ThemeOverlayDefaultLight">
+        <item name="colorSecondary">#6C4CF1</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+    </style>
+    <style name="ThemeOverlayDefaultDark">
+        <item name="colorSecondary">#8B6FF5</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+    </style>
+    <style name="ThemeOverlayPurpleLight">
+        <item name="colorPrimary">#6C4CF1</item>
+        <item name="colorSecondary">#9D7BFF</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+    </style>
+    <style name="ThemeOverlayPurpleDark">
+        <item name="colorPrimary">#8B6FF5</item>
+        <item name="colorSecondary">#B79CFF</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+    </style>
+    <style name="ThemeOverlayBlueLight">
+        <item name="colorPrimary">#0A5CFF</item>
+        <item name="colorSecondary">#0A84FF</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+    </style>
+    <style name="ThemeOverlayBlueDark">
+        <item name="colorPrimary">#5B9BFF</item>
+        <item name="colorSecondary">#64B5FF</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+    </style>
+    <style name="ThemeOverlayGreenLight">
+        <item name="colorPrimary">#1B7A43</item>
+        <item name="colorSecondary">#34C759</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+    </style>
+    <style name="ThemeOverlayGreenDark">
+        <item name="colorPrimary">#4CC38A</item>
+        <item name="colorSecondary">#5ED68A</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+    </style>
+    <style name="ThemeOverlayOrangeLight">
+        <item name="colorPrimary">#C2510A</item>
+        <item name="colorSecondary">#FF9500</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+    </style>
+    <style name="ThemeOverlayOrangeDark">
+        <item name="colorPrimary">#FF9F5A</item>
+        <item name="colorSecondary">#FFB340</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+    </style>
+    <style name="ThemeOverlayPinkLight">
+        <item name="colorPrimary">#C2185B</item>
+        <item name="colorSecondary">#FF2D78</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+    </style>
+    <style name="ThemeOverlayPinkDark">
+        <item name="colorPrimary">#F06292</item>
+        <item name="colorSecondary">#FF6B9D</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+    </style>
+    <style name="ThemeOverlayTealLight">
+        <item name="colorPrimary">#007A78</item>
+        <item name="colorSecondary">#00B8A9</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+    </style>
+    <style name="ThemeOverlayTealDark">
+        <item name="colorPrimary">#4DB6AC</item>
+        <item name="colorSecondary">#4FD1C5</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorPrimaryDark">?attr/colorPrimary</item>
+        <item name="colorControlActivated">?attr/colorPrimary</item>
+    </style>
+</resources>
