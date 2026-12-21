@@ -10,7 +10,14 @@ data class Provider(
     val name: String,
     val type: Type = Type.Unknown,
     val vehicleType: VehicleType = VehicleType.Unknown,
-    val updatedAt: Long = 0
+    val updatedAt: Long = 0,
+    val upload: Long = 0,
+    val download: Long = 0,
+    val total: Long = 0,
+    val expire: Long = 0,
+    val ruleCount: Int = 0,
+    val behavior: String = "",
+    val proxyCount: Int = 0
 ) : Parcelable, Comparable<Provider> {
     enum class Type {
         Proxy, Rule, Unknown

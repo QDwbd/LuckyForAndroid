@@ -77,6 +77,12 @@ data class ConfigurationOverride(
     @SerialName("sniffer")
     val sniffer: Sniffer = Sniffer(),
 
+    @SerialName("experimental")
+    val experimental: Experimental = Experimental(),
+
+    @SerialName("ntp")
+    val ntp: Ntp = Ntp(),
+
     @SerialName("geox-url")
     val geoxurl: GeoXUrl = GeoXUrl(),
 
@@ -325,6 +331,42 @@ data class ConfigurationOverride(
 
         @SerialName("port-whitelist")
         var portWhitelist: List<String>? = null,
+    )
+
+    @Serializable
+    data class Experimental(
+        @SerialName("quic-go-disable-gso")
+        var quicGoDisableGso: Boolean? = null,
+
+        @SerialName("quic-go-disable-ecn")
+        var quicGoDisableEcn: Boolean? = null,
+
+        @SerialName("dialer-ip4p-convert")
+        var dialerIp4pConvert: Boolean? = null,
+
+        @SerialName("fingerprints")
+        var fingerprints: List<String>? = null,
+    )
+
+    @Serializable
+    data class Ntp(
+        @SerialName("enable")
+        var enable: Boolean? = null,
+
+        @SerialName("server")
+        var server: String? = null,
+
+        @SerialName("port")
+        var port: Int? = null,
+
+        @SerialName("interval")
+        var interval: Int? = null,
+
+        @SerialName("dialer-proxy")
+        var dialerProxy: String? = null,
+
+        @SerialName("write-to-system")
+        var writeToSystem: Boolean? = null,
     )
 
     @Serializable

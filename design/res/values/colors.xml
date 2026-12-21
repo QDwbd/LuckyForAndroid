@@ -19,8 +19,8 @@
     <!-- 液态玻璃底栏：半透明，让底下内容透出来 -->
     <color name="glass_card_light">#99FFFFFF</color>
     <color name="glass_card_dark">#80282830</color>
-    <color name="glass_nav_light">#59FFFFFF</color>
-    <color name="glass_nav_dark">#4D1C1C22</color>
+    <color name="glass_nav_light">#8CFFFFFF</color>
+    <color name="glass_nav_dark">#801C1C22</color>
     <color name="glass_nav_stroke_light">#B3FFFFFF</color>
     <color name="glass_nav_stroke_dark">#59FFFFFF</color>
 

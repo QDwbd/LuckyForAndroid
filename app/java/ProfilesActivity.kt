@@ -38,24 +38,47 @@ class ProfilesActivity : BaseActivity<ProfilesDesign>() {
                     when (it) {
                         ProfilesDesign.Request.Create ->
                             startActivity(NewProfileActivity::class.intent)
-                        ProfilesDesign.Request.UpdateAll ->
-                            withProfile {
-                                try {
-                                    queryAll().forEach { p ->
-                                        if (p.imported && p.type != Profile.Type.File)
-                                            update(p.uuid)
-                                    }
+                        ProfilesDesign.Request.UpdateAll -> {
+                            try {
+                                val profiles = withProfile { queryAll() }
+                                profiles.forEach { p ->
+                                    if (!p.imported) return@forEach
+                                    // 按当初的选择更新，不再询问
+                                    if (p.type != Profile.Type.File)
+                                        withProfile { update(p.uuid) }
+                                    else if (subscriptionSource(p.uuid) != null)
+                                        updateNodesOnlyProfile(p.uuid, p.name)
                                 }
-                                finally {
-                                    withContext(Dispatchers.Main) {
-                                        design.finishUpdateAll();
-                                    }
+                            } finally {
+                                withContext(Dispatchers.Main) {
+                                    design.finishUpdateAll()
                                 }
                             }
-                        is ProfilesDesign.Request.Update ->
-                            withProfile { update(it.profile.uuid) }
-                        is ProfilesDesign.Request.Delete ->
+                        }
+                        is ProfilesDesign.Request.Update -> {
+                            val profile = it.profile
+                            // 按当初的选择更新，不再询问
+                            if (profile.type != Profile.Type.File) {
+                                withProfile { update(profile.uuid) }
+                            } else if (subscriptionSource(profile.uuid) != null) {
+                                val ok = try {
+                                    updateNodesOnlyProfile(profile.uuid, profile.name)
+                                } catch (e: Exception) {
+                                    false
+                                }
+                                design.showToast(
+                                    if (ok) getString(
+                                        R.string.toast_profile_updated_complete, profile.name
+                                    ) else getString(R.string.node_import_failed),
+                                    ToastDuration.Long
+                                )
+                                design.fetch()
+                            }
+                        }
+                        is ProfilesDesign.Request.Delete -> {
+                            clearSubscriptionSource(it.profile.uuid)
                             withProfile { delete(it.profile.uuid) }
+                        }
                         is ProfilesDesign.Request.Edit ->
                             startActivity(PropertiesActivity::class.intent.setUUID(it.profile.uuid))
                         is ProfilesDesign.Request.Active -> {

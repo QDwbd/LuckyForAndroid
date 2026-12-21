@@ -36,14 +36,63 @@ class NewProfileActivity : BaseActivity<NewProfileDesign>() {
                 design.requests.onReceive {
                     when (it) {
                         is NewProfileDesign.Request.Create -> {
+                            when (it.provider) {
+                                is ProfileProvider.Scan -> importFromScan()
+                                is ProfileProvider.Clipboard ->
+                                    importFromText(clipboardText())
+                                else -> createProfile(it.provider)
+                            }
+                        }
+                        is NewProfileDesign.Request.OpenDetail -> {
+                            launchAppDetailed(it.provider)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun importFromScan() {
+        val result = startActivityForResult(
+            ActivityResultContracts.StartActivityForResult(),
+            ScanActivity::class.intent
+        )
+        if (result.resultCode == RESULT_OK)
+            importFromText(result.data?.getStringExtra(ScanActivity.EXTRA_RESULT))
+    }
+
+    private suspend fun importFromText(text: String?) {
+        try {
+            val uuid = importNodeLink(text)
+            if (uuid != null) {
+                android.widget.Toast.makeText(
+                    this, R.string.node_import_done, android.widget.Toast.LENGTH_SHORT
+                ).show()
+                finish()
+            } else {
+                android.widget.Toast.makeText(
+                    this, R.string.node_import_failed, android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+        } catch (e: Exception) {
+            android.widget.Toast.makeText(
+                this, e.message ?: getString(R.string.node_import_failed),
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private suspend fun createProfile(provider: ProfileProvider) {
                             withProfile {
                                 val name = getString(R.string.new_profile)
 
-                                val uuid: UUID? = when (val p = it.provider) {
+                                val uuid: UUID? = when (val p = provider) {
                                     is ProfileProvider.File ->
                                         create(Profile.Type.File, name)
                                     is ProfileProvider.Url ->
                                         create(Profile.Type.Url, name)
+                                    is ProfileProvider.Scan,
+                                    is ProfileProvider.Clipboard -> null
                                     is ProfileProvider.External -> {
                                         val data = p.get()
 
@@ -64,14 +113,6 @@ class NewProfileActivity : BaseActivity<NewProfileDesign>() {
                                 if (uuid != null)
                                     launchProperties(uuid)
                             }
-                        }
-                        is NewProfileDesign.Request.OpenDetail -> {
-                            launchAppDetailed(it.provider)
-                        }
-                    }
-                }
-            }
-        }
     }
 
     private fun launchAppDetailed(provider: ProfileProvider.External) {
@@ -135,7 +176,12 @@ class NewProfileActivity : BaseActivity<NewProfileDesign>() {
                 ProfileProvider.External(name.toString(), summary.toString(), icon, intent)
             }
 
-            listOf(ProfileProvider.File(this@NewProfileActivity), ProfileProvider.Url(this@NewProfileActivity)) + providers
+            listOf(
+                ProfileProvider.Scan(this@NewProfileActivity),
+                ProfileProvider.Clipboard(this@NewProfileActivity),
+                ProfileProvider.File(this@NewProfileActivity),
+                ProfileProvider.Url(this@NewProfileActivity)
+            ) + providers
         }
     }
 }

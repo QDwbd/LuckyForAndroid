@@ -46,10 +46,11 @@ object Bridge {
 
     external fun nativeCloseAllConnections(): Int
     external fun nativeFlushDnsCache()
-    external fun nativeQueryDns(name: String, type: String): String
-    external fun nativeQueryRules(keyword: String, offset: Int, limit: Int): String
     external fun nativeUpdateGeoDatabases(completable: CompletableDeferred<Unit>)
     external fun nativeQueryMemory(): Long
+    external fun nativeDelayTest(name: String, url: String, timeoutMs: Int): Int
+    external fun nativeResetSelector(name: String): Boolean
+    external fun nativeQueryProxyDetail(name: String): String?
     external fun nativeReadOverride(slot: Int): String
     external fun nativeWriteOverride(slot: Int, content: String)
     external fun nativeClearOverride(slot: Int)

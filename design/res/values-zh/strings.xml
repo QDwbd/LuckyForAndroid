@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="access_control_packages_summary">为应用配置访问权限</string>
-    <string name="about">关于</string>
     <string name="access_control_mode">访问控制模式</string>
     <string name="access_control_packages">访问控制应用包列表</string>
     <string name="append_system_dns">追加系统 DNS</string>
@@ -64,7 +63,6 @@
     <string name="show_traffic_summary">在通知中自动刷新流量</string>
     <string name="allow_lucky_auto_restart">允许 Lucky 自动重启</string>
     <string name="auto_restart">自动重启</string>
-    <string name="help">帮助</string>
     <string name="tap_to_start">点此启动</string>
     <string name="update">更新</string>
     <string name="url">URL</string>
@@ -77,7 +75,6 @@
     <string name="install_time">安装时间</string>
     <string name="lucky_for_android">Lucky</string>
     <string name="tips_properties"><![CDATA[仅接受 <strong>Lucky 配置文件</strong>(包含<strong>代理</strong>/<strong>规则</strong>)]]></string>
-    <string name="tips_help"><![CDATA[Lucky 是一个<strong>免费软件</strong>我<strong>不</strong>为其提供任何服务, <strong>请务必不要反馈非应用自身引起的问题</strong>]]></string>
     <string name="allow_all_apps">允许所有应用</string>
     <string name="allow_selected_apps">仅允许已选择的应用</string>
     <string name="deny_selected_apps">不允许已选择的应用</string>
@@ -247,24 +244,19 @@
     <string name="close_on_switch">切节点自动关闭旧连接</string>
     <string name="close_on_switch_summary">切换策略节点后关闭该策略组的已有连接</string>
     <string name="tool_storage">存储占用</string>
-    <string name="tool_local_proxy">本机代理入口</string>
+    <string name="tool_node_manage">节点管理</string>
+    <string name="tools_sub_node_manage">编辑或删除单个节点</string>
     <string name="tools_hero_label">LUCKY · MIHOMO</string>
     <string name="tools_hero_running">%1$s · 运行中</string>
     <string name="tools_hero_stopped">未运行 · 点此选择配置</string>
     <string name="tools_sub_providers">订阅与规则提供者</string>
     <string name="tools_sub_network_info">出口 IP · 本地网络 · DNS</string>
-    <string name="tools_sub_dns_query">经内核解析域名</string>
-    <string name="tools_sub_connectivity">测一测延迟，看看通不通</string>
     <string name="tools_sub_kernel_status">版本 · 内存 · 连接</string>
     <string name="tools_sub_close_all">立刻断开所有连接</string>
     <string name="tools_sub_flush_dns">清理 fake-ip 与 DNS 缓存</string>
-    <string name="tools_sub_rules">搜索查看全部规则</string>
     <string name="tools_sub_update_geo">在线更新地理数据库</string>
     <string name="tools_sub_storage">配置与缓存占用</string>
-    <string name="tools_sub_local_proxy">HTTP / SOCKS 入口信息</string>
     <string name="tools_sub_logs">查看运行日志</string>
-    <string name="tools_sub_help">使用说明</string>
-    <string name="tools_sub_about">版本与内核信息</string>
     <string name="settings_hero_title">Lucky</string>
     <string name="settings_hero_subtitle">让每一次连接，都温柔而有力量</string>
     <string name="settings_sub_app">外观 · 主题色 · 字号 · 背景</string>
@@ -279,4 +271,10 @@
     <string name="background_clear">清除背景图片</string>
     <string name="background_clear_summary">恢复默认背景</string>
     <string name="background_pick_failed">这张图片读不了，换一张 JPG 或 PNG 试试</string>
+    <string name="feedback">反馈</string>
+    <string name="tools_sub_feedback">有问题或建议，点这里联系</string>
+    <string name="tips_feedback">遇到问题或有建议，点下面的链接通过 Telegram 联系。反馈时请带上 Lucky 版本、手机型号与安卓版本、配置类型（订阅 / 文件）和复现步骤，最好附上截图或日志。不要发送节点密码、订阅链接、UUID 等隐私信息。</string>
+    <string name="feedback_telegram">Telegram 反馈</string>
+    <string name="feedback_url" translatable="false">https://t.me/AiMiPM_Bot</string>
+    <string name="tool_group_function">功能</string>
 </resources>

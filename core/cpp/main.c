@@ -10,7 +10,6 @@
 
 #include <version.h> // 添加当前编译core版本号变量（生成在构建目录，见 CMakeLists.txt）
 
-
 JNIEXPORT void JNICALL
 Java_lucky_core_bridge_Bridge_nativeInit(JNIEnv *env, jobject thiz,
                                                           jstring home,
@@ -38,7 +37,6 @@ Java_lucky_core_bridge_Bridge_nativeForceGc(JNIEnv *env, jobject thiz) {
 
     forceGc();
 }
-
 
 JNIEXPORT jstring JNICALL
 Java_lucky_core_bridge_Bridge_nativeQueryTunnelState(JNIEnv *env, jobject thiz) {
@@ -290,31 +288,6 @@ Java_lucky_core_bridge_Bridge_nativeFlushDnsCache(JNIEnv *env, jobject thiz) {
     flushDnsCache();
 }
 
-JNIEXPORT jstring JNICALL
-Java_lucky_core_bridge_Bridge_nativeQueryDns(JNIEnv *env, jobject thiz,
-                                             jstring name, jstring type) {
-    TRACE_METHOD();
-
-    scoped_string _name = get_string(name);
-    scoped_string _type = get_string(type);
-
-    scoped_string response = queryDns(_name, _type);
-
-    return new_string(response);
-}
-
-JNIEXPORT jstring JNICALL
-Java_lucky_core_bridge_Bridge_nativeQueryRules(JNIEnv *env, jobject thiz,
-                                               jstring keyword, jint offset, jint limit) {
-    TRACE_METHOD();
-
-    scoped_string _keyword = get_string(keyword);
-
-    scoped_string response = queryRules(_keyword, offset, limit);
-
-    return new_string(response);
-}
-
 JNIEXPORT void JNICALL
 Java_lucky_core_bridge_Bridge_nativeUpdateGeoDatabases(JNIEnv *env, jobject thiz,
                                                        jobject completable) {
@@ -323,6 +296,42 @@ Java_lucky_core_bridge_Bridge_nativeUpdateGeoDatabases(JNIEnv *env, jobject thiz
     jobject _completable = new_global(completable);
 
     updateGeoDatabases(_completable);
+}
+
+JNIEXPORT jint JNICALL
+Java_lucky_core_bridge_Bridge_nativeDelayTest(JNIEnv *env, jobject thiz,
+                                              jstring name, jstring url, jint timeout_ms) {
+    TRACE_METHOD();
+
+    scoped_string _name = get_string(name);
+    scoped_string _url = get_string(url);
+
+    return (jint) delayTest(_name, _url, timeout_ms);
+}
+
+JNIEXPORT jboolean JNICALL
+Java_lucky_core_bridge_Bridge_nativeResetSelector(JNIEnv *env, jobject thiz,
+                                                  jstring name) {
+    TRACE_METHOD();
+
+    scoped_string _name = get_string(name);
+
+    return (jboolean) resetSelector(_name);
+}
+
+JNIEXPORT jstring JNICALL
+Java_lucky_core_bridge_Bridge_nativeQueryProxyDetail(JNIEnv *env, jobject thiz,
+                                                     jstring name) {
+    TRACE_METHOD();
+
+    scoped_string _name = get_string(name);
+
+    scoped_string response = queryProxyDetail(_name);
+
+    if (response == NULL)
+        return NULL;
+
+    return new_string(response);
 }
 
 JNIEXPORT jlong JNICALL
@@ -377,7 +386,6 @@ Java_lucky_core_bridge_Bridge_nativeUnsubscribeLogcat(JNIEnv *env, jobject thiz)
 
     unsubscribeLogcat();
 }
-
 
 static jmethodID m_tun_interface_mark_socket;
 static jmethodID m_tun_interface_query_socket_uid;

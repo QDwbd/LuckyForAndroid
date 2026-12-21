@@ -588,6 +588,16 @@ internal class NullableEnumTextAdapter(
     }
 }
 
+internal object NullableStringTextAdapter : NullableTextAdapter<String?> {
+    override fun from(value: String?): String? {
+        return value
+    }
+
+    override fun to(text: String?): String? {
+        return text?.trim()?.takeIf { it.isNotEmpty() }
+    }
+}
+
 internal object NullableUrlTextAdapter : NullableTextAdapter<String?> {
     override fun from(value: String?): String? {
         return value

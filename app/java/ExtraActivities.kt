@@ -1,20 +1,13 @@
 package lucky
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import androidx.core.content.getSystemService
-import lucky.core.Mihomo
 import lucky.design.MainDesign
 import lucky.design.SimpleToolDesign
 import lucky.design.ui.ToastDuration
 import lucky.util.logsDir
-import lucky.util.withLucky
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.net.Inet4Address
-import java.net.NetworkInterface
 
 private fun dirSize(file: File): Long {
     if (!file.exists()) return 0
@@ -64,52 +57,4 @@ class StorageActivity : BaseActivity<SimpleToolDesign>() {
         design.text().text = "清理只删日志与缓存，不动配置和 GEO 数据。"
         refresh()
     }
-}
-
-/** A10 本机代理入口：读覆写端口展示监听地址，可复制。 */
-class LocalProxyActivity : BaseActivity<SimpleToolDesign>() {
-    override suspend fun main() {
-        val design = SimpleToolDesign(this)
-        setContentDesign(design)
-        design.title("本机代理入口")
-        val override = runCatching {
-            withLucky { queryOverride(Mihomo.OverrideSlot.Persist) }
-        }.getOrNull()
-        val allowLan = override?.allowLan == true
-        val host = if (allowLan) lanIp() ?: "127.0.0.1" else "127.0.0.1"
-        fun show(label: String, scheme: String, port: Int?) {
-            val value = design.row(label)
-            if (port == null || port == 0) {
-                value.text = "未在覆写中设置（使用配置中的值）"
-            } else {
-                val address = "$scheme://$host:$port"
-                value.text = address
-                design.button("复制 $label") {
-                    getSystemService<ClipboardManager>()
-                        ?.setPrimaryClip(ClipData.newPlainText(label, address))
-                    launch { design.showToast("已复制", ToastDuration.Short) }
-                }
-            }
-        }
-        show("Mixed", "socks5", override?.mixedPort)
-        show("HTTP", "http", override?.httpPort)
-        show("SOCKS", "socks5", override?.socksPort)
-        design.text().text = if (allowLan) {
-            "警告：已开启允许局域网连接，局域网内其他设备可使用以上代理入口，请确认网络可信。"
-        } else {
-            "仅本机可用。如需局域网设备使用，在覆写设置里开启「允许局域网连接」并设置端口。"
-        }
-        if (!luckyRunning) {
-            design.text().text = "服务未运行，以上为覆写中配置的入口，启动后生效。"
-        }
-    }
-
-    private fun lanIp(): String? = runCatching {
-        NetworkInterface.getNetworkInterfaces().toList()
-            .filter { it.isUp && !it.isLoopback }
-            .flatMap { it.inetAddresses.toList() }
-            .filterIsInstance<Inet4Address>()
-            .firstOrNull { it.isSiteLocalAddress }
-            ?.hostAddress
-    }.getOrNull()
 }

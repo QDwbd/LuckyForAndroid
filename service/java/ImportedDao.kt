@@ -13,7 +13,7 @@ interface ImportedDao {
     suspend fun queryAllUUIDs(): List<UUID>
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insert(imported: Imported): Long
+    suspend fun insert(imported: Imported)
 
     @Update(onConflict = OnConflictStrategy.ABORT)
     suspend fun update(imported: Imported)

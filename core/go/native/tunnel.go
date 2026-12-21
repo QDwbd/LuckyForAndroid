@@ -125,16 +125,6 @@ func flushDnsCache() {
 	tunnel.FlushDnsCache()
 }
 
-//export queryDns
-func queryDns(name C.c_string, qType C.c_string) *C.char {
-	return marshalJson(tunnel.QueryDns(C.GoString(name), C.GoString(qType)))
-}
-
-//export queryRules
-func queryRules(keyword C.c_string, offset C.int, limit C.int) *C.char {
-	return marshalJson(tunnel.QueryRules(C.GoString(keyword), int(offset), int(limit)))
-}
-
 //export updateGeoDatabases
 func updateGeoDatabases(completable unsafe.Pointer) {
 	go func() {
@@ -145,4 +135,30 @@ func updateGeoDatabases(completable unsafe.Pointer) {
 //export queryMemory
 func queryMemory() C.uint64_t {
 	return C.uint64_t(tunnel.QueryMemory())
+}
+
+//export delayTest
+func delayTest(name, url C.c_string, timeoutMs C.int) C.int {
+	delay, err := tunnel.DelayTest(C.GoString(name), C.GoString(url), int(timeoutMs))
+	if err != nil {
+		return -1
+	}
+	return C.int(delay)
+}
+
+//export resetSelector
+func resetSelector(name C.c_string) C.int {
+	if tunnel.ResetSelector(C.GoString(name)) {
+		return 1
+	}
+	return 0
+}
+
+//export queryProxyDetail
+func queryProxyDetail(name C.c_string) *C.char {
+	detail := tunnel.QueryProxyDetail(C.GoString(name))
+	if detail == nil {
+		return nil
+	}
+	return marshalJson(detail)
 }

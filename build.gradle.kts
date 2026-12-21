@@ -32,7 +32,6 @@ subprojects {
     apply(plugin = if (isApp) "com.android.application" else "com.android.library")
 
     extensions.configure<BaseExtension> {
-        buildFeatures.buildConfig = true
         defaultConfig {
             if (isApp) {
                 applicationId = "lucky.app"

@@ -126,8 +126,8 @@ class FilesProvider : DocumentsProvider() {
                 val path = Paths.resolve(doc)
                 val documents = picker.list(path)
 
-                MatrixCursor(resolveDocumentProjection(projection)).apply {
-                    val columns = resolveDocumentProjection(projection)
+                val columns = resolveDocumentProjection(projection)
+                MatrixCursor(columns).apply {
 
                     documents.forEach {
                         val row = newRow().applyDocument(it, columns)

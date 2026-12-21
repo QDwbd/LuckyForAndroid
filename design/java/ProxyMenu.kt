@@ -19,11 +19,14 @@ class ProxyMenu(
     mode: TunnelState.Mode?,
     private val uiStore: UiStore,
     private val requests: Channel<ProxyDesign.Request>,
+    private val isAutoGroup: () -> Boolean = { false },
     private val updateConfig: () -> Unit,
 ) : PopupMenu.OnMenuItemClickListener {
     private val menu = PopupMenu(context, menuView)
 
     fun show() {
+        // 自动组（url-test/fallback/load-balance）才显示恢复自动选择
+        menu.menu.findItem(RESET_AUTO_ID)?.isVisible = isAutoGroup()
         menu.show()
     }
 
@@ -38,6 +41,9 @@ class ProxyMenu(
         }
 
         when (item.itemId) {
+            RESET_AUTO_ID -> {
+                requests.trySend(ProxyDesign.Request.ResetAuto)
+            }
             R.id.single -> {
                 uiStore.proxyLine = 1
 
@@ -97,8 +103,14 @@ class ProxyMenu(
             }
 
             checkModeItem(mode)
+
+            add(0, RESET_AUTO_ID, 0, R.string.reset_auto_select)
         }
 
         menu.setOnMenuItemClickListener(this)
+    }
+
+    companion object {
+        private const val RESET_AUTO_ID = 0x7f0a0001
     }
 }

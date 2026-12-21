@@ -9,12 +9,11 @@ plugins {
 }
 
 dependencies {
-    compileOnly(project(":hideapi"))
-
     implementation(project(":core"))
     implementation(project(":service"))
     implementation(project(":design"))
     implementation(project(":common"))
+    compileOnly(project(":hideapi"))
 
     implementation(libs.kotlin.coroutine)
     implementation(libs.kotlin.serialization.json)
@@ -22,6 +21,7 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.appcompat)
     implementation(libs.google.material)
+    implementation(libs.zxing.core)
 }
 
 tasks.getByName("clean", type = Delete::class) {

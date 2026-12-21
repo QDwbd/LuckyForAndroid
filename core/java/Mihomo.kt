@@ -217,18 +217,23 @@ object Mihomo {
         Bridge.nativeFlushDnsCache()
     }
 
-    fun queryDnsJson(name: String, type: String): String {
-        return Bridge.nativeQueryDns(name, type)
-    }
-
-    fun queryRulesJson(keyword: String, offset: Int, limit: Int): String {
-        return Bridge.nativeQueryRules(keyword, offset, limit)
-    }
-
     fun updateGeoDatabases(): CompletableDeferred<Unit> {
         return CompletableDeferred<Unit>().apply {
             Bridge.nativeUpdateGeoDatabases(this)
         }
+    }
+
+    /** 单节点测速，返回毫秒，失败 -1。阻塞调用，放 IO 线程。 */
+    fun delayTest(name: String, url: String = "", timeoutMs: Int = 5000): Int {
+        return Bridge.nativeDelayTest(name, url, timeoutMs)
+    }
+
+    fun resetSelector(name: String): Boolean {
+        return Bridge.nativeResetSelector(name)
+    }
+
+    fun queryProxyDetailJson(name: String): String? {
+        return Bridge.nativeQueryProxyDetail(name)
     }
 
     fun queryMemory(): Long {

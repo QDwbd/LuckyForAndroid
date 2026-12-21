@@ -47,13 +47,19 @@ class ProfilesDesign(context: Context) : Design<ProfilesDesign.Request>(context)
         }
 
         val updatable = withContext(Dispatchers.Default) {
-            profiles.any { it.imported && it.type != Profile.Type.File }
+            profiles.any { canUpdate(it) }
         }
 
         withContext(Dispatchers.Main) {
             binding.updateView.visibility = if (updatable) View.VISIBLE else View.GONE
         }
     }
+
+    // Url/External 配置可更新；「只添加节点」的订阅 File 配置记了订阅源，也可更新
+    fun canUpdate(profile: Profile): Boolean =
+        profile.imported && (profile.type != Profile.Type.File ||
+            context.getSharedPreferences("subscription_sources", Context.MODE_PRIVATE)
+                .contains(profile.uuid.toString()))
 
     suspend fun requestSave(profile: Profile) {
         showToast(R.string.active_unsaved_tips, ToastDuration.Long) {

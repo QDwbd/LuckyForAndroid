@@ -15,6 +15,7 @@ serialization = "1.3.3"
 kaidl = "1.15"
 room = "2.4.2"
 multiprocess = "1.0.0"
+zxing = "3.5.3"
 
 [libraries]
 build-android = { module = "com.android.tools.build:gradle", version.ref = "agp" }
@@ -36,5 +37,6 @@ androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 google-material = { module = "com.google.android.material:material", version.ref = "material" }
 kaidl-compiler = { module = "com.github.kr328.kaidl:kaidl", version.ref = "kaidl" }
 kaidl-runtime = { module = "com.github.kr328.kaidl:kaidl-runtime", version.ref = "kaidl" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 rikkax-multiprocess = { module = "dev.rikka.rikkax.preference:multiprocess", version.ref = "multiprocess" }
 

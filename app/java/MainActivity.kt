@@ -23,21 +23,19 @@ import lucky.util.startLuckyService
 import lucky.util.stopLuckyService
 import lucky.util.withLucky
 import lucky.util.withProfile
-import lucky.core.bridge.*
 import kotlinx.serialization.json.Json
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
-import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 import lucky.design.R
 
 class MainActivity : BaseActivity<MainDesign>() {
     private var togglePending = false
     private var lastDashboardAt = 0L
+    private var clipboardChecking = false
 
     override suspend fun main() {
         val design = MainDesign(this)
@@ -50,6 +48,8 @@ class MainActivity : BaseActivity<MainDesign>() {
         }
 
         setContentDesign(design)
+
+        checkClipboard(design)
 
         try {
             design.fetch()
@@ -67,7 +67,15 @@ class MainActivity : BaseActivity<MainDesign>() {
                 select<Unit> {
                     events.onReceive {
                         when (it) {
-                            Event.ActivityStart,
+                            Event.ActivityStart -> {
+                                // App 已在后台时复制链接再切回来也要检测，
+                                // 只在冷启动 main() 里查会漏掉
+                                checkClipboard(design)
+                                design.fetch()
+                                if (design.currentTab == 1) {
+                                    refreshPolicy(policyDesign)
+                                }
+                            }
                             Event.ServiceRecreated,
                             Event.ProfileLoaded, Event.ProfileChanged,
                             Event.LuckyStop, Event.LuckyStart -> {
@@ -88,6 +96,8 @@ class MainActivity : BaseActivity<MainDesign>() {
                                 startActivity(ProfilesActivity::class.intent)
                             is MainDesign.Request.OpenProviders ->
                                 startActivity(ProvidersActivity::class.intent)
+                            is MainDesign.Request.OpenFeedback ->
+                                startActivity(FeedbackActivity::class.intent)
                             is MainDesign.Request.OpenLogs -> {
                                 if (LogcatService.running) {
                                     startActivity(LogcatActivity::class.intent)
@@ -95,26 +105,30 @@ class MainActivity : BaseActivity<MainDesign>() {
                                     startActivity(LogsActivity::class.intent)
                                 }
                             }
-                            is MainDesign.Request.OpenHelp ->
-                                startActivity(HelpActivity::class.intent)
-                            is MainDesign.Request.OpenAbout ->
-                                design.showAbout(queryAppVersionName())
                             is MainDesign.Request.OpenNewProfile ->
                                 startActivity(NewProfileActivity::class.intent)
                             is MainDesign.Request.OpenNetworkInfo ->
                                 startActivity(NetworkInfoActivity::class.intent)
-                            is MainDesign.Request.OpenDnsQuery ->
-                                startActivity(DnsQueryActivity::class.intent)
-                            is MainDesign.Request.OpenRules ->
-                                startActivity(RulesActivity::class.intent)
                             is MainDesign.Request.OpenKernelStatus ->
                                 startActivity(KernelStatusActivity::class.intent)
-                            is MainDesign.Request.OpenConnectivity ->
-                                startActivity(ConnectivityActivity::class.intent)
                             is MainDesign.Request.OpenStorage ->
                                 startActivity(StorageActivity::class.intent)
-                            is MainDesign.Request.OpenLocalProxy ->
-                                startActivity(LocalProxyActivity::class.intent)
+                            is MainDesign.Request.OpenNodeManage ->
+                                startActivity(NodeManageActivity::class.intent)
+                            is MainDesign.Request.OpenGroupManage ->
+                                startActivity(
+                                    ConfigManageActivity::class.intent.putExtra(
+                                        ConfigManageActivity.EXTRA_MODE,
+                                        ConfigManageActivity.MODE_GROUP
+                                    )
+                                )
+                            is MainDesign.Request.OpenProviderManage ->
+                                startActivity(
+                                    ConfigManageActivity::class.intent.putExtra(
+                                        ConfigManageActivity.EXTRA_MODE,
+                                        ConfigManageActivity.MODE_PROVIDER
+                                    )
+                                )
                             is MainDesign.Request.CloseAllConnections ->
                                 launch { closeAllConnections(design) }
                             is MainDesign.Request.FlushDnsCache ->
@@ -182,6 +196,48 @@ class MainActivity : BaseActivity<MainDesign>() {
                 // 单次事件/请求失败不杀主循环
                 Log.w("Main loop: $e", e)
                 design.showExceptionToast(e)
+            }
+        }
+    }
+
+    /**
+     * 剪贴板有节点/订阅链接时提示添加。成功添加过的内容不再提示；
+     * 取消/失败不记，下次切回来还会提示（以前提示前就记，取消一次
+     * 这条链接就永远不再识别）。
+     */
+    private fun checkClipboard(design: MainDesign) {
+        if (clipboardChecking) return
+        val text = clipboardText()?.trim().orEmpty()
+        if (text.isEmpty()) return
+        val parsed = NodeLink.parse(text) ?: return
+
+        val prefs = getSharedPreferences("main", MODE_PRIVATE)
+        val hash = text.hashCode()
+        if (prefs.getInt(KEY_CLIPBOARD_HASH, 0) == hash) return
+
+        clipboardChecking = true
+        launch {
+            try {
+                // 订阅链接/YAML 直接弹「只添加节点/添加整个配置」，不再先确认一遍
+                if (parsed !is NodeLink.Result.Nodes || design.confirm(
+                        getString(R.string.clipboard_found_title),
+                        getString(R.string.clipboard_found_message)
+                    )
+                ) {
+                    val uuid = importNodeLink(text)
+                    if (uuid != null)
+                        prefs.edit().putInt(KEY_CLIPBOARD_HASH, hash).apply()
+                    design.showToast(
+                        if (uuid != null) R.string.node_import_done
+                        else R.string.node_import_failed,
+                        ToastDuration.Short
+                    )
+                    design.fetch()
+                }
+            } catch (e: Exception) {
+                design.showExceptionToast(e)
+            } finally {
+                clipboardChecking = false
             }
         }
     }
@@ -427,12 +483,6 @@ class MainActivity : BaseActivity<MainDesign>() {
         }
     }
 
-    private suspend fun queryAppVersionName(): String {
-        return withContext(Dispatchers.IO) {
-            packageManager.getPackageInfo(packageName, 0).versionName + "\n" + Bridge.nativeCoreVersion().replace("_", "-")
-        }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -455,6 +505,8 @@ class MainActivity : BaseActivity<MainDesign>() {
 
     private companion object {
         const val KEY_NOTIFICATION_REQUESTED = "notification_permission_requested"
+        // v2：旧版提示前就记 hash，取消/失败过的链接被永久压住，换键清掉
+        const val KEY_CLIPBOARD_HASH = "clipboard_link_hash_v2"
     }
 }
 

@@ -20,7 +20,6 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import lucky.core.model.DashboardStats
 import lucky.core.model.TunnelState
-import lucky.design.databinding.DesignAboutBinding
 import lucky.design.databinding.DesignMainBinding
 import lucky.design.util.dp
 import lucky.design.util.layoutInflater
@@ -45,19 +44,17 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         object OpenProfiles : Request()
         object OpenProviders : Request()
         object OpenLogs : Request()
-        object OpenHelp : Request()
-        object OpenAbout : Request()
+        object OpenFeedback : Request()
         object OpenNewProfile : Request()
         object OpenNetworkInfo : Request()
-        object OpenDnsQuery : Request()
-        object OpenRules : Request()
         object OpenKernelStatus : Request()
-        object OpenConnectivity : Request()
         object CloseAllConnections : Request()
         object FlushDnsCache : Request()
         object UpdateGeo : Request()
         object OpenStorage : Request()
-        object OpenLocalProxy : Request()
+        object OpenNodeManage : Request()
+        object OpenGroupManage : Request()
+        object OpenProviderManage : Request()
 
         /** mode: all/active/policy/rule/host；filter 为过滤值；rule 时 filterPolicy 可选 */
         data class OpenConnections(
@@ -442,18 +439,6 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
                     }
                     .show()
             }
-        }
-    }
-
-    suspend fun showAbout(versionName: String) {
-        withContext(Dispatchers.Main) {
-            val binding = DesignAboutBinding.inflate(context.layoutInflater).apply {
-                this.versionName = versionName
-            }
-
-            AlertDialog.Builder(context)
-                .setView(binding.root)
-                .show()
         }
     }
 

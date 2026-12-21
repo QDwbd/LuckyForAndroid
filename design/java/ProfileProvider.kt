@@ -25,6 +25,24 @@ sealed class ProfileProvider {
             get() = context.getDrawableCompat(R.drawable.ic_baseline_cloud_download)
     }
 
+    class Scan(private val context: Context) : ProfileProvider() {
+        override val name: String
+            get() = context.getString(R.string.scan_qr)
+        override val summary: String
+            get() = context.getString(R.string.import_from_scan)
+        override val icon: Drawable?
+            get() = context.getDrawableCompat(R.drawable.ic_baseline_qr_code_scanner)
+    }
+
+    class Clipboard(private val context: Context) : ProfileProvider() {
+        override val name: String
+            get() = context.getString(R.string.clipboard)
+        override val summary: String
+            get() = context.getString(R.string.import_from_clipboard_node)
+        override val icon: Drawable?
+            get() = context.getDrawableCompat(R.drawable.ic_baseline_content_copy)
+    }
+
     class External(
         override val name: String,
         override val summary: String,

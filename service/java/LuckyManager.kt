@@ -54,16 +54,25 @@ class LuckyManager(private val context: Context) : ILuckyManager,
         Mihomo.flushDnsCache()
     }
 
-    override fun queryDns(name: String, type: String): String {
-        return Mihomo.queryDnsJson(name, type)
-    }
-
-    override fun queryRules(keyword: String, offset: Int, limit: Int): String {
-        return Mihomo.queryRulesJson(keyword, offset, limit)
-    }
-
     override fun queryMemory(): Long {
         return Mihomo.queryMemory()
+    }
+
+    override suspend fun delayTest(name: String, url: String, timeoutMs: Int): Int {
+        return withContext(Dispatchers.IO) { Mihomo.delayTest(name, url, timeoutMs) }
+    }
+
+    override fun resetSelector(name: String): Boolean {
+        return Mihomo.resetSelector(name).also {
+            if (it) {
+                val current = store.activeProfile ?: return@also
+                runCatching { SelectionDao().removeSelected(current, name) }
+            }
+        }
+    }
+
+    override fun queryProxyDetail(name: String): String? {
+        return Mihomo.queryProxyDetailJson(name)
     }
 
     override suspend fun updateGeoDatabases() {

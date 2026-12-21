@@ -1,0 +1,474 @@
+port: 3080
+socks-port: 3090
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+
+geodata-mode: false
+geo-auto-update: true
+geo-update-interval: 24
+geox-url:
+  mmdb: https://github.com/xream/geoip/releases/latest/download/ipinfo.country.mmdb
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+tun:
+  enable: false
+  stack: mixed
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+  auto-route: true
+  auto-detect-interface: true
+  route-exclude-address:
+    - 192.168.0.0/16
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+
+hosts:
+  dns.alidns.com:
+    - 223.5.5.5
+    - 223.6.6.6
+  doh.pub:
+    - 1.12.12.12
+    - 120.53.53.53
+
+dns:
+  enable: true
+  listen: 127.0.0.1:1053
+  ipv6: false
+  use-hosts: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - '+.lan'
+    - '+.local'
+    - '+.push.apple.com'
+    - '+.msftconnecttest.com'
+    - '+.msftncsi.com'
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+    - 223.5.5.5
+    - 119.29.29.29
+  direct-nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver-policy:
+    'rule-set:Lan':
+      - system
+    '+.lan,+.local':
+      - system
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  skip-domain:
+    - '+.lan'
+    - '+.local'
+
+proxies:
+__PROXIES__
+proxy-groups:
+  - name: PROXY
+    type: select
+    proxies: [__NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko21.png
+  - name: Telegram
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko1.png
+  - name: AI
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko32.png
+  - name: Pixiv
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko22.png
+  - name: YouTube
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko31.png
+  - name: Netflix
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko30.png
+  - name: Disney
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko29.png
+  - name: HBO
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko28.png
+  - name: TikTok
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko2.png
+  - name: Spotify
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko3.png
+  - name: PayPal
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko4.png
+  - name: Binance
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko5.png
+  - name: Twitter
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko7.png
+  - name: Facebook
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko6.png
+  - name: Amazon
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko9.png
+  - name: 谷歌服务
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko11.png
+  - name: 游戏平台
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko16.png
+  - name: 微软服务
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko18.png
+  - name: Steam
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko8.png
+  - name: GitHub
+    type: select
+    proxies: [PROXY, __NODES__]
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+    icon: https://raw.githubusercontent.com/LovedGM/Quantumult-X-TuBiao/main/Nezuko/Nezuko10.png
+
+rule-providers:
+  manhua:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    path: ./ruleset/manhua.list
+    url: https://raw.githubusercontent.com/QDwbd/srule/main/manhua.list
+  AI:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/AI.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/AI/AI.yaml
+  ChinaMax:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/ChinaMax.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/ChinaMax/ChinaMax.yaml
+  Apple:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Apple.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Apple/Apple.yaml
+  Telegram:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Telegram.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Telegram/Telegram.yaml
+  Pixiv:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Pixiv.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Pixiv/Pixiv.yaml
+  YouTube:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/YouTube.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/YouTube/YouTube.yaml
+  Netflix:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Netflix.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Netflix/Netflix.yaml
+  Disney:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Disney.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Disney/Disney.yaml
+  HBO:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/HBO.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/HBO/HBO.yaml
+  TikTok:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/TikTok.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/TikTok/TikTok.yaml
+  Spotify:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Spotify.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Spotify/Spotify.yaml
+  PayPal:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/PayPal.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/PayPal/PayPal.yaml
+  Binance:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Binance.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Binance/Binance.yaml
+  Twitter:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Twitter.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Twitter/Twitter.yaml
+  Facebook:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Facebook.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Facebook/Facebook.yaml
+  Amazon:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Amazon.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Amazon/Amazon.yaml
+  Google:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Google.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Google/Google.yaml
+  Sony:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Sony.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Sony/Sony.yaml
+  Nintendo:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Nintendo.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Nintendo/Nintendo.yaml
+  Epic:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Epic.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Epic/Epic.yaml
+  Game:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Game.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Game/Game.yaml
+  Microsoft:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Microsoft.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Microsoft/Microsoft.yaml
+  SteamCN:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/SteamCN.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/SteamCN/SteamCN.yaml
+  Steam:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Steam.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Steam/Steam.yaml
+  GitHub:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/GitHub.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/GitHub/GitHub.yaml
+  Global:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Global.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Global/Global.yaml
+  Lan:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    path: ./ruleset/Lan.yaml
+    url: https://raw.githubusercontent.com/QDwbd/rules/main/rule/Clash/Lan/Lan.yaml
+
+rules:
+  - DOMAIN-REGEX,^ad\..*|^ads\..*,REJECT
+  - DOMAIN-KEYWORD,seagm,DIRECT
+  - DOMAIN,captive.apple.com,DIRECT
+  - DOMAIN-KEYWORD,18comic,PROXY
+  - RULE-SET,manhua,REJECT
+  - RULE-SET,AI,AI
+  - RULE-SET,ChinaMax,DIRECT
+  - RULE-SET,Apple,DIRECT
+  - RULE-SET,Telegram,Telegram
+  - RULE-SET,Pixiv,Pixiv
+  - RULE-SET,YouTube,YouTube
+  - RULE-SET,Netflix,Netflix
+  - RULE-SET,Disney,Disney
+  - RULE-SET,HBO,HBO
+  - RULE-SET,TikTok,TikTok
+  - RULE-SET,Spotify,Spotify
+  - RULE-SET,PayPal,PayPal
+  - RULE-SET,Binance,Binance
+  - RULE-SET,Twitter,Twitter
+  - RULE-SET,Facebook,Facebook
+  - RULE-SET,Amazon,Amazon
+  - RULE-SET,Google,谷歌服务
+  - RULE-SET,Sony,游戏平台
+  - RULE-SET,Nintendo,游戏平台
+  - RULE-SET,Epic,游戏平台
+  - RULE-SET,Game,游戏平台
+  - RULE-SET,Microsoft,微软服务
+  - RULE-SET,SteamCN,DIRECT
+  - RULE-SET,Steam,Steam
+  - RULE-SET,GitHub,GitHub
+  - RULE-SET,Global,PROXY
+  - RULE-SET,Lan,DIRECT
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,224.0.0.0/24,DIRECT,no-resolve
+  - GEOIP,CN,DIRECT
+  - MATCH,PROXY

@@ -21,9 +21,10 @@ interface ILuckyManager {
 
     fun closeAllConnections(): Int
     fun flushDnsCache()
-    fun queryDns(name: String, type: String): String
-    fun queryRules(keyword: String, offset: Int, limit: Int): String
     fun queryMemory(): Long
+    suspend fun delayTest(name: String, url: String, timeoutMs: Int): Int
+    fun resetSelector(name: String): Boolean
+    fun queryProxyDetail(name: String): String?
 
     suspend fun updateGeoDatabases()
 

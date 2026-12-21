@@ -26,7 +26,7 @@
             android:layout_height="wrap_content"
             android:onClick="@{() -> master.requestUpdate(self, profile)}"
             android:padding="@dimen/bottom_sheet_menu_items_padding"
-            android:visibility="@{profile.imported &amp;&amp; profile.type != Type.File ? View.VISIBLE : View.GONE}"
+            android:visibility="@{master.canUpdate(profile) ? View.VISIBLE : View.GONE}"
             app:icon="@drawable/ic_baseline_update"
             app:text="@string/update" />
 

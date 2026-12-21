@@ -9,6 +9,7 @@ import lucky.design.component.ProxyViewState
 class ProxyAdapter(
     private val config: ProxyViewConfig,
     private val clicked: (String) -> Unit,
+    private val longClicked: (String) -> Unit = {},
 ) : RecyclerView.Adapter<ProxyAdapter.Holder>() {
     class Holder(val view: ProxyView) : RecyclerView.ViewHolder(view)
 
@@ -29,10 +30,16 @@ class ProxyAdapter(
                 clicked(current.proxy.name)
             }
 
+            setOnLongClickListener {
+                longClicked(current.proxy.name)
+                true
+            }
+
             val isSelector = selectable
 
             isFocusable = isSelector
-            isClickable = isSelector
+            isClickable = true
+            isLongClickable = true
 
             current.update(true)
         }

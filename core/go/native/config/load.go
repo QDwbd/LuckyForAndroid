@@ -70,6 +70,7 @@ func Load(path string) error {
 	// like hub.Parse()
 	hub.ApplyConfig(cfg)
 
+
 	applyGeoAutoUpdate(rawCfg.GeoAutoUpdate, rawCfg.GeoUpdateInterval)
 
 	app.ApplySubtitlePattern(rawCfg.LuckyForAndroid.UiSubtitlePattern)
@@ -88,6 +89,7 @@ func LoadDefault() {
 	}
 
 	hub.ApplyConfig(cfg)
+
 
 	// reset/默认配置没有 geo-auto-update，停掉之前配置起的定时器
 	applyGeoAutoUpdate(false, 0)

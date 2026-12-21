@@ -1,6 +1,7 @@
 package tunnel
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -17,6 +18,15 @@ type Provider struct {
 	VehicleType string `json:"vehicleType"`
 	Type        string `json:"type"`
 	UpdatedAt   int64  `json:"updatedAt"`
+	// proxy-provider 订阅流量/到期（无则为 0）
+	Upload   int64 `json:"upload"`
+	Download int64 `json:"download"`
+	Total    int64 `json:"total"`
+	Expire   int64 `json:"expire"`
+	// rule-provider 条数与 behavior；proxy-provider 节点数
+	RuleCount  int    `json:"ruleCount"`
+	Behavior   string `json:"behavior"`
+	ProxyCount int    `json:"proxyCount"`
 }
 
 type updatableProvider interface {
@@ -57,12 +67,37 @@ func QueryProviders() []*Provider {
 			updatedAtMillis = updatedAt.UnixMilli()
 		}
 
-		result = append(result, &Provider{
+		item := &Provider{
 			Name:        p.Name(),
 			VehicleType: p.VehicleType().String(),
 			Type:        p.Type().String(),
 			UpdatedAt:   updatedAtMillis,
-		})
+		}
+		if rp, ok := p.(provider.RuleProvider); ok {
+			item.RuleCount = rp.Count()
+			item.Behavior = rp.Behavior().String()
+		}
+		if pp, ok := p.(provider.ProxyProvider); ok {
+			item.ProxyCount = len(pp.Proxies())
+			// subscriptionInfo 只在 MarshalJSON 里暴露，借它取
+			if raw, err := json.Marshal(pp); err == nil {
+				var m struct {
+					SubscriptionInfo *struct {
+						Upload   int64
+						Download int64
+						Total    int64
+						Expire   int64
+					} `json:"subscriptionInfo"`
+				}
+				if json.Unmarshal(raw, &m) == nil && m.SubscriptionInfo != nil {
+					item.Upload = m.SubscriptionInfo.Upload
+					item.Download = m.SubscriptionInfo.Download
+					item.Total = m.SubscriptionInfo.Total
+					item.Expire = m.SubscriptionInfo.Expire
+				}
+			}
+		}
+		result = append(result, item)
 	}
 
 	return result

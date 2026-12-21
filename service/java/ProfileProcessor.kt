@@ -257,8 +257,8 @@ object ProfileProcessor {
         }
     }
 
-    suspend fun release(context: Context, uuid: UUID): Boolean {
-        return withContext(NonCancellable) {
+    suspend fun release(context: Context, uuid: UUID) {
+        withContext(NonCancellable) {
             profileLock.withLock {
                 PendingDao().remove(uuid)
 

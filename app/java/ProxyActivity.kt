@@ -3,7 +3,10 @@ package lucky
 import lucky.common.util.intent
 import lucky.core.Mihomo
 import lucky.core.model.Proxy
+import android.app.AlertDialog
 import lucky.design.ProxyDesign
+import lucky.design.R
+import lucky.design.ui.ToastDuration
 import lucky.design.util.showModeSwitchTips
 import lucky.design.model.ProxyState
 import lucky.util.withLucky
@@ -168,6 +171,19 @@ class ProxyActivity : BaseActivity<ProxyDesign>() {
                                 design.requests.send(ProxyDesign.Request.Reload(0))
                             }
                         }
+                        is ProxyDesign.Request.NodeMenu -> {
+                            showNodeMenu(design, it.name)
+                        }
+                        ProxyDesign.Request.ResetAuto -> {
+                            launch {
+                                val ok = withLucky { resetSelector(groupName) }
+                                design.showToast(
+                                    if (ok) "已恢复自动选择" else "恢复自动选择失败",
+                                    ToastDuration.Short
+                                )
+                                design.requests.send(ProxyDesign.Request.Reload(0))
+                            }
+                        }
                         is ProxyDesign.Request.PatchMode -> {
                             design.showModeSwitchTips()
 
@@ -183,5 +199,67 @@ class ProxyActivity : BaseActivity<ProxyDesign>() {
                 }
             }
         }
+    }
+
+    /** 长按节点：单节点测速 / 节点详情。 */
+    private fun showNodeMenu(design: ProxyDesign, name: String) {
+        AlertDialog.Builder(this)
+            .setTitle(name)
+            .setItems(arrayOf("延迟测试", "节点详情")) { _, which ->
+                when (which) {
+                    0 -> launch {
+                        design.showToast("正在测速…", ToastDuration.Short)
+                        val delay = runCatching {
+                            withLucky { delayTest(name, "", 5000) }
+                        }.getOrDefault(-1)
+                        design.showToast(
+                            if (delay >= 0) "$name：${delay}ms" else "$name：测速失败",
+                            ToastDuration.Short
+                        )
+                        design.requests.send(ProxyDesign.Request.Reload(0))
+                    }
+                    1 -> launch { showNodeDetail(name) }
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private suspend fun showNodeDetail(name: String) {
+        val json = runCatching { withLucky { queryProxyDetail(name) } }.getOrNull()
+        val text = if (json == null) {
+            "查不到节点详情（代理未运行？）"
+        } else {
+            val obj = JSON.parseToJsonElement(json).let {
+                it as? kotlinx.serialization.json.JsonObject
+            }
+            fun bool(key: String) =
+                (obj?.get(key) as? kotlinx.serialization.json.JsonPrimitive)
+                    ?.content == "true"
+            val history = (obj?.get("history") as? kotlinx.serialization.json.JsonArray)
+                ?.mapNotNull {
+                    ((it as? kotlinx.serialization.json.JsonObject)
+                        ?.get("delay") as? kotlinx.serialization.json.JsonPrimitive)
+                        ?.content?.toIntOrNull()
+                }.orEmpty()
+            buildString {
+                appendLine("类型：${(obj?.get("type") as? kotlinx.serialization.json.JsonPrimitive)?.content ?: ""}")
+                appendLine("存活：${if (bool("alive")) "是" else "否"}")
+                appendLine("UDP：${if (bool("udp")) "支持" else "不支持"}")
+                appendLine("XUDP：${if (bool("xudp")) "支持" else "不支持"}")
+                appendLine("TFO：${if (bool("tfo")) "支持" else "不支持"}")
+                appendLine("MPTCP：${if (bool("mptcp")) "支持" else "不支持"}")
+                appendLine("SMUX：${if (bool("smux")) "支持" else "不支持"}")
+                append(
+                    "延迟历史：" + if (history.isEmpty()) "无"
+                    else history.joinToString(" → ") { if (it > 0) "${it}ms" else "失败" }
+                )
+            }
+        }
+        AlertDialog.Builder(this)
+            .setTitle(name)
+            .setMessage(text)
+            .setPositiveButton(R.string.ok, null)
+            .show()
     }
 }

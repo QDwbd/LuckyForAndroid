@@ -35,6 +35,8 @@ class ProxyDesign(
         data class Reload(val index: Int) : Request()
         data class Select(val index: Int, val name: String) : Request()
         data class UrlTest(val index: Int) : Request()
+        data class NodeMenu(val name: String) : Request()
+        object ResetAuto : Request()
     }
 
     private val binding = DesignProxyBinding
@@ -42,8 +44,12 @@ class ProxyDesign(
 
     private var config = ProxyViewConfig(context, uiStore.proxyLine)
 
+    /** 当前组是否手动选择组（Selector）；自动组菜单里显示「恢复自动选择」。 */
+    var selectableGroup: Boolean = true
+
     private val menu: ProxyMenu by lazy {
-        ProxyMenu(context, binding.menuView, overrideMode, uiStore, requests) {
+        ProxyMenu(context, binding.menuView, overrideMode, uiStore, requests,
+            isAutoGroup = { !selectableGroup }) {
             config.proxyLine = uiStore.proxyLine
         }
     }
@@ -69,6 +75,7 @@ class ProxyDesign(
         parent: ProxyState,
         links: Map<String, ProxyState>
     ) {
+        selectableGroup = selectable
         adapter.updateAdapter(position, proxies, selectable, parent, links)
 
         adapter.states[position].urlTesting = false
@@ -113,8 +120,10 @@ class ProxyDesign(
                 surface,
                 config,
                 List(groupNames.size) { index ->
-                    ProxyAdapter(config) { name ->
+                    ProxyAdapter(config, { name ->
                         requests.trySend(Request.Select(index, name))
+                    }) { name ->
+                        requests.trySend(Request.NodeMenu(name))
                     }
                 },
                 showTabs = groupNames.size > 1

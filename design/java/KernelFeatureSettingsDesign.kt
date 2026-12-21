@@ -218,6 +218,85 @@ class KernelFeatureSettingsDesign(
             sniffer.listener?.onChanged()
 
 
+            category(R.string.experimental_setting)
+
+            selectableList(
+                value = configuration.experimental::quicGoDisableGso,
+                values = booleanValues,
+                valuesText = booleanValuesText,
+                title = R.string.quic_go_disable_gso,
+            )
+
+            selectableList(
+                value = configuration.experimental::quicGoDisableEcn,
+                values = booleanValues,
+                valuesText = booleanValuesText,
+                title = R.string.quic_go_disable_ecn,
+            )
+
+            selectableList(
+                value = configuration.experimental::dialerIp4pConvert,
+                values = booleanValues,
+                valuesText = booleanValuesText,
+                title = R.string.dialer_ip4p_convert,
+            )
+
+            editableTextList(
+                value = configuration.experimental::fingerprints,
+                adapter = TextAdapter.String,
+                title = R.string.dont_modify,
+                placeholder = R.string.dont_modify,
+            ) {
+                title = "experimental.fingerprints（TLS 指纹）"
+            }
+
+            category(R.string.ntp_setting)
+
+            selectableList(
+                value = configuration.ntp::enable,
+                values = booleanValues,
+                valuesText = booleanValuesText,
+                title = R.string.strategy,
+            )
+
+            editableText(
+                value = configuration.ntp::server,
+                adapter = NullableStringTextAdapter,
+                title = R.string.ntp_server,
+                placeholder = R.string.dont_modify,
+                empty = R.string.default_,
+            )
+
+            editableText(
+                value = configuration.ntp::port,
+                adapter = NullableIntTextAdapter(1..65535),
+                title = R.string.dont_modify,
+                placeholder = R.string.dont_modify,
+                empty = R.string.default_,
+            ) {
+                title = "ntp.port（默认 123）"
+            }
+
+            editableText(
+                value = configuration.ntp::interval,
+                adapter = NullableIntTextAdapter(1..100000),
+                title = R.string.dont_modify,
+                placeholder = R.string.dont_modify,
+                empty = R.string.default_,
+            ) {
+                title = "ntp.interval（分钟）"
+            }
+
+            editableText(
+                value = configuration.ntp::dialerProxy,
+                adapter = NullableStringTextAdapter,
+                title = R.string.dont_modify,
+                placeholder = R.string.dont_modify,
+                empty = R.string.default_,
+            ) {
+                title = "ntp.dialer-proxy"
+            }
+
             category(R.string.geox_files)
 
             // 以下行标题暂无 strings 资源，直接写死中文（title 参数传占位资源后在 configure 里覆盖）

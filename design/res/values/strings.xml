@@ -1,5 +1,4 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
-    <string name="powered_by_mihomo">Powered by mihomo</string>
 
     <string name="tap_to_start">点击开始</string>
 
@@ -51,8 +50,6 @@
 
     <string name="logs">日志</string>
     <string name="settings">设置</string>
-    <string name="help">帮助</string>
-    <string name="about">关于</string>
 
     <string name="copied">复制</string>
 
@@ -234,13 +231,10 @@
     <string name="import_from_clipboard">从剪贴板导入</string>
     <string name="export_to_clipboard">导出到剪贴板</string>
 
-    <string name="google">不会用就自己谷歌</string>
-    <string name="google_url" translatable="false">https://www.google.com</string>
     <string name="lucky_github_url" translatable="false">https://github.com/QDwbd/LuckyForAndroid</string>
     <string name="lucky_for_android">Lucky</string>
 
     <string name="tips_properties"><![CDATA[仅接受 <strong>Lucky Config</strong>(包含 <strong>代理</strong>/<strong>规则</strong>)]]></string>
-    <string name="tips_help"><![CDATA[Lucky是个<strong>免费软件</strong>我<strong>不</strong> 提供任何服务]]></string>
 
     <string name="app">应用</string>
     <string name="service">服务</string>
@@ -338,6 +332,20 @@
     <string name="geofile_imported">%1$s已导入</string>
     <string name="toast_profile_updated_complete">配置文件%s更新完成</string>
     <string name="toast_profile_updated_failed">配置文件%1$s更新失败: %2$s</string>
+    <string name="scan_qr">扫码添加</string>
+    <string name="import_from_scan">扫描二维码添加节点或订阅</string>
+    <string name="clipboard">剪贴板</string>
+    <string name="import_from_clipboard_node">识别剪贴板中的节点或订阅链接</string>
+    <string name="scan_tip">对准二维码</string>
+    <string name="scan_no_permission">没有相机权限，无法扫码</string>
+    <string name="node_import_failed">没有识别到节点或订阅链接</string>
+    <string name="node_import_done">添加成功</string>
+    <string name="subscription_choice_title">发现订阅链接</string>
+    <string name="yaml_choice_title">发现 YAML 配置</string>
+    <string name="subscription_choice_nodes">只添加节点</string>
+    <string name="subscription_choice_whole">添加整个配置</string>
+    <string name="clipboard_found_title">发现节点链接</string>
+    <string name="clipboard_found_message">剪贴板中有节点或订阅链接，要添加吗？</string>
     <string name="install_config_title">导入配置？</string>
     <string name="install_config_message">名称：%1$s\n地址：%2$s</string>
     <string name="install_config_invalid">导入链接无效</string>
@@ -352,18 +360,11 @@
 
     <!-- 工具页子页面 -->
     <string name="tool_network_info">网络信息</string>
-    <string name="tool_dns_query">DNS 查询</string>
-    <string name="tool_rules">规则列表</string>
     <string name="tool_kernel_status">内核状态</string>
-    <string name="tool_connectivity">连通性测试</string>
     <string name="tool_close_all_connections">关闭全部连接</string>
     <string name="tool_flush_dns_cache">清理 DNS 缓存</string>
     <string name="tool_update_geo">更新 GEO 数据库</string>
     <string name="tool_service_not_running">服务未运行</string>
-    <string name="tool_group_network">网络</string>
-    <string name="tool_group_kernel">内核</string>
-    <string name="tool_group_data">数据</string>
-    <string name="tool_group_other">其他</string>
     <string name="tool_close_all_confirm">将关闭当前全部连接，确定继续？</string>
     <string name="tool_close_all_done">已关闭 %1$d 条连接</string>
     <string name="tool_flush_dns_confirm">将清理 fake-ip 与 DNS 缓存，已有连接的域名映射会失效，确定继续？</string>
@@ -396,22 +397,7 @@
     <string name="network_country">国家/地区</string>
     <string name="network_asn">ASN / 运营商</string>
 
-    <string name="dns_domain_hint">输入域名，如 example.com</string>
-    <string name="dns_query_button">查询</string>
-    <string name="dns_querying">查询中…</string>
-    <string name="dns_status">状态：%1$s</string>
-    <string name="dns_no_answers">无应答记录</string>
-    <string name="dns_query_failed">查询失败：%1$s</string>
-    <string name="dns_fake_ip_hint">结果在 198.18.0.0/15 段内，可能是 fake-ip</string>
-    <string name="dns_not_running">服务未运行，无法经内核 DNS 查询</string>
-    <string name="dns_ttl">TTL %1$d</string>
 
-    <string name="rules_search_hint">搜索类型 / 内容 / 策略</string>
-    <string name="rules_search_button">搜索</string>
-    <string name="rules_total">共 %1$d 条</string>
-    <string name="rules_load_more">加载更多</string>
-    <string name="rules_empty">没有匹配的规则</string>
-    <string name="rules_not_running">服务未运行，暂无规则</string>
 
     <string name="kernel_version">内核版本</string>
     <string name="kernel_mode">运行模式</string>
@@ -419,14 +405,6 @@
     <string name="kernel_connections">活跃连接</string>
     <string name="kernel_not_running">服务未运行</string>
 
-    <string name="connectivity_hint">输入 host:port 或 http(s):// 地址</string>
-    <string name="connectivity_button">开始测试</string>
-    <string name="connectivity_testing">测试中…</string>
-    <string name="connectivity_success">成功，耗时 %1$d ms</string>
-    <string name="connectivity_http_result">HTTP %1$d，耗时 %2$d ms</string>
-    <string name="connectivity_failed">失败：%1$s</string>
-    <string name="connectivity_invalid">地址格式不正确</string>
-    <string name="connectivity_tips">经当前网络连接测试：服务运行时走代理出口，未运行时直连</string>
 
     <string name="theme_color">theme color</string>
     <string name="theme_default">theme default</string>
@@ -444,24 +422,30 @@
     <string name="close_on_switch">close on switch</string>
     <string name="close_on_switch_summary">close on switch summary</string>
     <string name="tool_storage">tool storage</string>
-    <string name="tool_local_proxy">tool local proxy</string>
+    <string name="tool_node_manage">节点管理</string>
+    <string name="tools_sub_node_manage">编辑或删除单个节点</string>
+    <string name="tool_group_manage">策略组管理</string>
+    <string name="tools_sub_group_manage">编辑策略组类型、节点和测速参数</string>
+    <string name="tool_provider_manage">Provider 管理</string>
+    <string name="tools_sub_provider_manage">增删改节点订阅与规则集</string>
+    <string name="reset_auto_select">恢复自动选择</string>
+    <string name="experimental_setting">实验功能</string>
+    <string name="quic_go_disable_gso">禁用 QUIC GSO</string>
+    <string name="quic_go_disable_ecn">禁用 QUIC ECN</string>
+    <string name="dialer_ip4p_convert">拨号 IP4P 转换</string>
+    <string name="ntp_setting">NTP 校时</string>
+    <string name="ntp_server">NTP 服务器</string>
     <string name="tools_hero_label">LUCKY · MIHOMO</string>
     <string name="tools_hero_running">%1$s · 运行中</string>
     <string name="tools_hero_stopped">未运行 · 点此选择配置</string>
     <string name="tools_sub_providers">订阅与规则提供者</string>
     <string name="tools_sub_network_info">出口 IP · 本地网络 · DNS</string>
-    <string name="tools_sub_dns_query">经内核解析域名</string>
-    <string name="tools_sub_connectivity">测一测延迟，看看通不通</string>
     <string name="tools_sub_kernel_status">版本 · 内存 · 连接</string>
     <string name="tools_sub_close_all">立刻断开所有连接</string>
     <string name="tools_sub_flush_dns">清理 fake-ip 与 DNS 缓存</string>
-    <string name="tools_sub_rules">搜索查看全部规则</string>
     <string name="tools_sub_update_geo">在线更新地理数据库</string>
     <string name="tools_sub_storage">配置与缓存占用</string>
-    <string name="tools_sub_local_proxy">HTTP / SOCKS 入口信息</string>
     <string name="tools_sub_logs">查看运行日志</string>
-    <string name="tools_sub_help">使用说明</string>
-    <string name="tools_sub_about">版本与内核信息</string>
     <string name="settings_hero_title">Lucky</string>
     <string name="settings_hero_subtitle">让每一次连接，都温柔而有力量</string>
     <string name="settings_sub_app">外观 · 主题色 · 字号 · 背景</string>
@@ -476,4 +460,10 @@
     <string name="background_clear">清除背景图片</string>
     <string name="background_clear_summary">恢复默认背景</string>
     <string name="background_pick_failed">这张图片读不了，换一张 JPG 或 PNG 试试</string>
+    <string name="feedback">反馈</string>
+    <string name="tools_sub_feedback">有问题或建议，点这里联系</string>
+    <string name="tips_feedback">遇到问题或有建议，点下面的链接通过 Telegram 联系。反馈时请带上 Lucky 版本、手机型号与安卓版本、配置类型（订阅 / 文件）和复现步骤，最好附上截图或日志。不要发送节点密码、订阅链接、UUID 等隐私信息。</string>
+    <string name="feedback_telegram">Telegram 反馈</string>
+    <string name="feedback_url" translatable="false">https://t.me/AiMiPM_Bot</string>
+    <string name="tool_group_function">功能</string>
 </resources>

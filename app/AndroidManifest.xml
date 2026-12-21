@@ -11,6 +11,8 @@
         tools:ignore="QueryAllPackagesPermission" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:name=".MainApplication"
@@ -105,6 +107,10 @@
             android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:label="@string/profiles" />
+        <activity android:name=".ScanActivity"
+            android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/scan_qr" />
         <activity android:name=".NewProfileActivity"
             android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
             android:exported="false"
@@ -137,22 +143,10 @@
             android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:label="@string/tool_network_info" />
-        <activity android:name=".DnsQueryActivity"
-            android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:label="@string/tool_dns_query" />
-        <activity android:name=".RulesActivity"
-            android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:label="@string/tool_rules" />
         <activity android:name=".KernelStatusActivity"
             android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:label="@string/tool_kernel_status" />
-        <activity android:name=".ConnectivityActivity"
-            android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:label="@string/tool_connectivity" />
         <activity android:name=".LogcatActivity"
             android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
             android:exported="false"
@@ -181,10 +175,10 @@
             android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:label="@string/access_control_packages" />
-        <activity android:name=".HelpActivity"
+        <activity android:name=".FeedbackActivity"
             android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
             android:exported="false"
-            android:label="@string/help" />
+            android:label="@string/feedback" />
         <activity android:name=".FilesActivity"
             android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
             android:exported="false"
@@ -197,10 +191,14 @@
             android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:label="@string/tool_storage" />
-        <activity android:name=".LocalProxyActivity"
+        <activity android:name=".NodeManageActivity"
             android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
             android:exported="false"
-            android:label="@string/tool_local_proxy" />
+            android:label="@string/tool_node_manage" />
+        <activity android:name=".ConfigManageActivity"
+            android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/tool_group_manage" />
         <activity android:name=".FileViewerActivity"
             android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
             android:exported="false"
