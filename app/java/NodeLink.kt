@@ -105,7 +105,7 @@ object NodeLink {
                 )
         }
 
-        // YAML 配置文本（Clash/mihomo 格式）
+        // YAML 配置文本（Lucky/mihomo 格式）
         parseYamlProxies(text)?.let { return it }
 
         // 整段 base64（订阅内容、套娃编码、base64 里是 YAML/订阅链接）
