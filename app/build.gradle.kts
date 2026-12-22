@@ -13,6 +13,7 @@ dependencies {
     implementation(project(":service"))
     implementation(project(":design"))
     implementation(project(":common"))
+    compileOnly(project(":hideapi"))
 
     implementation(libs.kotlin.coroutine)
     implementation(libs.kotlin.serialization.json)
