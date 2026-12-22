@@ -338,7 +338,7 @@ private suspend fun fetchSubscription(url: String): String? = withContext(Dispat
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 15_000
         conn.readTimeout = 15_000
-        // 用通用客户端 UA，多数机场返回节点链接/base64，而不是 Clash YAML
+        // 用通用客户端 UA，多数机场返回节点链接/base64，而不是 Lucky YAML
         conn.setRequestProperty("User-Agent", "Shadowrocket/2.2.45")
         conn.inputStream.bufferedReader().use { it.readText() }
     } catch (e: Exception) {
