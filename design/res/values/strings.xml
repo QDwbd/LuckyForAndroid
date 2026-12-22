@@ -232,7 +232,6 @@
     <string name="export_to_clipboard">导出到剪贴板</string>
 
     <string name="lucky_github_url" translatable="false">https://github.com/QDwbd/LuckyForAndroid</string>
-    <string name="lucky_for_android">Lucky</string>
 
     <string name="tips_properties"><![CDATA[仅接受 <strong>Lucky Config</strong>(包含 <strong>代理</strong>/<strong>规则</strong>)]]></string>
 

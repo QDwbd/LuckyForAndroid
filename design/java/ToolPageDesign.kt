@@ -2,11 +2,8 @@ package lucky.design
 
 import android.content.Context
 import android.graphics.Typeface
-import android.text.InputType
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.android.material.button.MaterialButton
@@ -87,29 +84,4 @@ abstract class ToolPageDesign<R>(context: Context) : Design<R>(context) {
             setOnClickListener { onClick() }
             column.addView(this)
         }
-
-    protected fun input(hint: String, uri: Boolean = false): EditText =
-        EditText(context).apply {
-            this.hint = hint
-            textSize = 16f
-            maxLines = 1
-            inputType = InputType.TYPE_CLASS_TEXT or
-                (if (uri) InputType.TYPE_TEXT_VARIATION_URI
-                else InputType.TYPE_TEXT_VARIATION_NORMAL)
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(8) }
-            column.addView(this)
-        }
-
-    protected fun horizontalRow(): LinearLayout = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        column.addView(this)
-    }
 }
