@@ -15,7 +15,6 @@ interface ClickableScope {
     fun focusable(defaultValue: Boolean): Boolean
     fun clickable(defaultValue: Boolean): Boolean
     fun background(): Drawable?
-    fun foreground(): Drawable?
 }
 
 val Context.selectableItemBackground: Drawable?
@@ -47,11 +46,6 @@ fun Context.resolveClickableAttrs(
             override fun background(): Drawable? {
                 return getDrawable(R.styleable.Clickable_android_background)
             }
-
-            override fun foreground(): Drawable? {
-                return getDrawable(R.styleable.Clickable_android_foreground)
-            }
-
         }
 
         impl.apply(block)
