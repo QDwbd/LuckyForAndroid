@@ -1,15 +1,10 @@
 package lucky
 
-import lucky.common.log.Log
 import lucky.common.util.intent
 import lucky.core.Mihomo
-import lucky.core.model.ProxySort
-import lucky.core.model.TunnelState
 import lucky.design.PolicyGroupsDesign
-import lucky.design.R
 import lucky.design.util.showModeSwitchTips
 import lucky.util.withLucky
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.selects.select
 
@@ -35,7 +30,7 @@ class PolicyActivity : BaseActivity<PolicyGroupsDesign>() {
                         Event.LuckyStart,
                         Event.LuckyStop,
                         Event.ProfileLoaded,
-                        Event.ProfileChanged -> refresh(design)
+                        Event.ProfileChanged -> refreshPolicyGroups(this@PolicyActivity, design) { luckyRunning }
                         else -> Unit
                     }
                 }
@@ -59,56 +54,11 @@ class PolicyActivity : BaseActivity<PolicyGroupsDesign>() {
                                 patchOverride(Mihomo.OverrideSlot.Session, o)
                             }
 
-                            refresh(design)
+                            refreshPolicyGroups(this@PolicyActivity, design) { luckyRunning }
                         }
                     }
                 }
             }
-        }
-    }
-
-    private suspend fun refresh(design: PolicyGroupsDesign) {
-        try {
-            val overrideMode = withLucky {
-                queryOverride(Mihomo.OverrideSlot.Session).mode
-            }
-            design.setOverrideMode(overrideMode)
-
-            if (!luckyRunning) {
-                design.setEmpty(getString(R.string.policy_not_running), true)
-                return
-            }
-
-            val mode = withLucky { queryTunnelState().mode }
-            if (mode == TunnelState.Mode.Direct) {
-                // 直连不选节点；模式切换入口在右上角菜单里保留
-                design.setEmpty(getString(R.string.policy_direct_tips), false)
-                return
-            }
-
-            val names = withLucky { queryProxyGroupNames(false) }
-            if (names.isEmpty()) {
-                design.setEmpty(getString(R.string.policy_no_groups), true)
-                return
-            }
-
-            val items = names.map { name ->
-                val group = withLucky { queryProxyGroup(name, ProxySort.Default) }
-
-                PolicyGroupsDesign.Item(
-                    name = name,
-                    type = group.type,
-                    now = group.now,
-                    icon = group.icon
-                )
-            }
-
-            design.setGroups(items)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w("Policy refresh: $e", e)
-            design.setEmpty(getString(R.string.policy_no_groups), true)
         }
     }
 }

@@ -14,7 +14,6 @@ import lucky.design.PolicyGroupsDesign
 import lucky.design.SettingsDesign
 import lucky.core.Mihomo
 import lucky.core.model.DashboardStats
-import lucky.core.model.ProxySort
 import lucky.core.model.TunnelState
 import lucky.design.util.showModeSwitchTips
 import lucky.design.ui.ToastDuration
@@ -272,50 +271,9 @@ class MainActivity : BaseActivity<MainDesign>() {
         }
     }
 
-    /** 策略 Tab 数据刷新，逻辑与原 PolicyActivity 一致。 */
-    private suspend fun refreshPolicy(design: PolicyGroupsDesign) {
-        try {
-            val overrideMode = withLucky {
-                queryOverride(Mihomo.OverrideSlot.Session).mode
-            }
-            design.setOverrideMode(overrideMode)
-
-            if (!luckyRunning) {
-                design.setEmpty(getString(R.string.policy_not_running), true)
-                return
-            }
-
-            val mode = withLucky { queryTunnelState().mode }
-            if (mode == TunnelState.Mode.Direct) {
-                design.setEmpty(getString(R.string.policy_direct_tips), false)
-                return
-            }
-
-            val names = withLucky { queryProxyGroupNames(false) }
-            if (names.isEmpty()) {
-                design.setEmpty(getString(R.string.policy_no_groups), true)
-                return
-            }
-
-            val items = names.map { name ->
-                val group = withLucky { queryProxyGroup(name, ProxySort.Default) }
-
-                PolicyGroupsDesign.Item(
-                    name = name,
-                    type = group.type,
-                    now = group.now,
-                    icon = group.icon
-                )
-            }
-
-            design.setGroups(items)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w("Policy refresh: $e", e)
-            design.setEmpty(getString(R.string.policy_no_groups), true)
-        }
-    }
+    /** 策略 Tab 数据刷新，与 PolicyActivity 共用 refreshPolicyGroups。 */
+    private suspend fun refreshPolicy(design: PolicyGroupsDesign) =
+        refreshPolicyGroups(this, design) { luckyRunning }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {

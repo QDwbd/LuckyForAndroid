@@ -1,23 +1,9 @@
 package lucky
 
 import android.app.AlertDialog
-import android.text.InputType
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
-import lucky.common.log.Log
 import lucky.design.NodeManageDesign
 import lucky.design.R
-import lucky.design.ui.ToastDuration
-import lucky.design.util.showExceptionToast
 import lucky.service.model.Profile
-import lucky.util.withProfile
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
 
 /**
  * 工具页配置段管理（EXTRA_MODE）：
@@ -25,17 +11,14 @@ import java.io.File
  * 编辑仿节点管理：全字段表单、必填提示、选填留空不写入、改名同步引用，
  * 保存走 pending+commit 内核校验。
  */
-class ConfigManageActivity : BaseActivity<NodeManageDesign>() {
+class ConfigManageActivity : YamlManageActivity() {
     companion object {
         const val EXTRA_MODE = "mode"
         const val MODE_GROUP = "group"
         const val MODE_PROVIDER = "provider"
     }
 
-    private var profile: Profile? = null
-    private var yaml: String = ""
     private var entries: List<ConfigYaml.Entry> = emptyList()
-    private var saving = false
     private val mode: String get() = intent.getStringExtra(EXTRA_MODE) ?: MODE_GROUP
 
     override suspend fun main() {
@@ -50,18 +33,8 @@ class ConfigManageActivity : BaseActivity<NodeManageDesign>() {
         reload(design)
     }
 
-    private suspend fun reload(design: NodeManageDesign) {
-        val active = withProfile { queryActive() }
-        profile = active
-        if (active == null || !active.imported) {
-            design.showMessage("还没有选中的配置，先去首页选择配置。")
-            design.showNodes(emptyList())
-            return
-        }
-        yaml = withContext(Dispatchers.IO) {
-            File(filesDir, "imported/${active.uuid}/config.yaml")
-                .takeIf { it.exists() }?.readText().orEmpty()
-        }
+    override suspend fun reload(design: NodeManageDesign) {
+        val active = loadActiveYaml(design) ?: return
         entries = when (mode) {
             MODE_PROVIDER ->
                 ConfigYaml.parseMap(yaml, "proxy-providers:") +
@@ -111,11 +84,7 @@ class ConfigManageActivity : BaseActivity<NodeManageDesign>() {
 
     private fun onEntry(entry: ConfigYaml.Entry) {
         val design = design ?: return
-        if (saving) return
-        if (profile?.type != Profile.Type.File) {
-            toast(design, "订阅配置不能直接改，先克隆为文件配置")
-            return
-        }
+        if (!ensureEditable(design, "订阅配置不能直接改，先克隆为文件配置")) return
         AlertDialog.Builder(this)
             .setTitle(entry.name)
             .setItems(arrayOf("编辑", "删除")) { _, which ->
@@ -199,130 +168,66 @@ class ConfigManageActivity : BaseActivity<NodeManageDesign>() {
     }
 
     private fun editEntry(design: NodeManageDesign, entry: ConfigYaml.Entry, isNew: Boolean) {
-        val density = resources.displayMetrics.density
-        val padding = (20 * density).toInt()
-        val inputs = mutableListOf<Pair<String, EditText>>()
-        val column = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(padding, padding / 2, padding, 0)
-            addView(TextView(context).apply {
-                text = "带 * 是必填，选填留空不写入。列表/嵌套字段填 YAML 文本（如 proxies 每行 - 节点名）。"
-                textSize = 13f
-            })
-        }
         val multilineKeys = setOf(
             "proxies", "use", "health-check", "override", "header", "payload"
         )
-        for (key in fieldsOf(entry)) {
-            val required = key == "name" || key == "type" ||
-                (entry.section == "rule-providers:" && key == "behavior")
-            column.addView(TextView(this).apply {
-                text = if (required) "$key *" else key
-                textSize = 13f
-            })
-            val value = entry.values[key].orEmpty()
-            val input = EditText(this).apply {
-                setText(value)
-                textSize = 14f
-                if (key in multilineKeys || value.contains("\n")) {
-                    typeface = android.graphics.Typeface.MONOSPACE
-                    gravity = android.view.Gravity.TOP
-                    minLines = 3
-                    inputType = InputType.TYPE_CLASS_TEXT or
-                        InputType.TYPE_TEXT_FLAG_MULTI_LINE or
-                        InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-                } else {
-                    maxLines = 1
-                    inputType = InputType.TYPE_CLASS_TEXT or
-                        InputType.TYPE_TEXT_VARIATION_NORMAL
-                }
+        showEditForm(
+            title = if (isNew) "新增" else "编辑 ${entry.name}",
+            hint = "带 * 是必填，选填留空不写入。列表/嵌套字段填 YAML 文本（如 proxies 每行 - 节点名）。",
+            fields = fieldsOf(entry).map { key ->
+                val value = entry.values[key].orEmpty()
+                FormField(
+                    key = key,
+                    value = value,
+                    required = key == "name" || key == "type" ||
+                        (entry.section == "rule-providers:" && key == "behavior"),
+                    multiline = key in multilineKeys || value.contains("\n"),
+                )
+            },
+        ) { values ->
+            val valueMap = values.toMap()
+            val missing = requiredOf(entry, valueMap)
+            val name = valueMap["name"]?.trim().orEmpty()
+            val duplicate = entries.any {
+                it.section == entry.section && it.name == name &&
+                    (isNew || it.start != entry.start)
             }
-            column.addView(input)
-            inputs.add(key to input)
-        }
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(if (isNew) "新增" else "编辑 ${entry.name}")
-            .setView(ScrollView(this).apply { addView(column) })
-            .setPositiveButton(R.string.ok, null)
-            .setNegativeButton(R.string.cancel, null)
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val values = inputs.map { (key, input) -> key to input.text.toString() }
-                val valueMap = values.toMap()
-                val missing = requiredOf(entry, valueMap)
-                val name = valueMap["name"]?.trim().orEmpty()
-                val duplicate = entries.any {
-                    it.section == entry.section && it.name == name &&
-                        (isNew || it.start != entry.start)
+            when {
+                missing.isNotEmpty() -> {
+                    toast(design, "必填参数没填：${missing.joinToString("、")}")
+                    false
                 }
-                when {
-                    missing.isNotEmpty() ->
-                        toast(design, "必填参数没填：${missing.joinToString("、")}")
-                    duplicate -> toast(design, "已有同名条目")
-                    else -> {
-                        val mapSection = entry.section in
-                            setOf("proxy-providers:", "rule-providers:")
-                        val text = ConfigYaml.buildEntry(values, mapSection)
-                        val newYaml = if (isNew) {
-                            ConfigYaml.addEntry(yaml, entry.section, text)
-                        } else {
-                            ConfigYaml.replaceEntry(yaml, entry, text)?.first
-                        }
-                        if (newYaml == null) {
-                            toast(design, "YAML 不正确，检查字段写法")
-                        } else {
-                            dialog.dismiss()
-                            save(design, newYaml, "已保存")
-                        }
+                duplicate -> {
+                    toast(design, "已有同名条目")
+                    false
+                }
+                else -> {
+                    val mapSection = entry.section in
+                        setOf("proxy-providers:", "rule-providers:")
+                    val text = ConfigYaml.buildEntry(values, mapSection)
+                    val newYaml = if (isNew) {
+                        ConfigYaml.addEntry(yaml, entry.section, text)
+                    } else {
+                        ConfigYaml.replaceEntry(yaml, entry, text)?.first
+                    }
+                    if (newYaml == null) {
+                        toast(design, "YAML 不正确，检查字段写法")
+                        false
+                    } else {
+                        save(design, newYaml, "已保存", "Config manage")
+                        true
                     }
                 }
             }
         }
-        dialog.show()
     }
 
     private fun deleteEntry(design: NodeManageDesign, entry: ConfigYaml.Entry) {
-        AlertDialog.Builder(this)
-            .setTitle("删除")
-            .setMessage("删除「${entry.name}」？引用它的地方需要自己改，内核校验不过不会保存。")
-            .setPositiveButton(R.string.ok) { _, _ ->
-                save(design, ConfigYaml.deleteEntry(yaml, entry), "已删除")
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    private fun toast(design: NodeManageDesign, message: String) {
-        launch { design.showToast(message, ToastDuration.Short) }
-    }
-
-    /** 写 pending 后 commit 内核校验，校验不过丢弃 pending，原配置不变。 */
-    private fun save(design: NodeManageDesign, newYaml: String, doneMessage: String) {
-        val active = profile ?: return
-        if (saving) return
-        saving = true
-        launch {
-            try {
-                withProfile {
-                    patch(active.uuid, active.name, active.source, active.interval)
-                    val config = File(filesDir, "pending/${active.uuid}/config.yaml")
-                    config.parentFile?.mkdirs()
-                    withContext(Dispatchers.IO) { config.writeText(newYaml) }
-                    commit(active.uuid, null)
-                }
-                design.showToast(doneMessage, ToastDuration.Short)
-                reload(design)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w("Config manage save: $e", e)
-                runCatching { withProfile { release(active.uuid) } }
-                design.showExceptionToast(e)
-                reload(design)
-            } finally {
-                saving = false
-            }
+        showDeleteConfirm(
+            "删除",
+            "删除「${entry.name}」？引用它的地方需要自己改，内核校验不过不会保存。"
+        ) {
+            save(design, ConfigYaml.deleteEntry(yaml, entry), "已删除", "Config manage")
         }
     }
 }
