@@ -14,7 +14,6 @@ class TimeZoneModule(service: Service) : Module<Unit>(service) {
         while (true) {
             val timeZone = TimeZone.getDefault()
 
-            // 传含夏令时的当前偏移，rawOffset 不含夏令时会差 1 小时
             Mihomo.notifyTimeZoneChanged(timeZone.id, timeZone.getOffset(System.currentTimeMillis()) / 1000)
 
             timeZones.receive()

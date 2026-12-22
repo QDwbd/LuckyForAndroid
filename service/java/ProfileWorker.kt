@@ -28,7 +28,6 @@ class ProfileWorker : BaseService() {
     private val service: ProfileWorker
         get() = this
 
-    // 同一配置同时只跑一个更新任务，重复请求直接合并
     private val jobs = java.util.concurrent.ConcurrentHashMap<UUID, Job>()
     private var scheduleJob: Job? = null
 
@@ -50,8 +49,7 @@ class ProfileWorker : BaseService() {
                 scheduleJob?.join()
 
                 if (jobs.values.none { it.isActive } && scheduleJob?.isActive != true) {
-                    // 带 startId 停：期间有新请求进来时 stopSelf 返回 false，继续等新任务，
-                    // 不会把刚启动的任务连服务一起停掉
+
                     if (latestStartId == 0 || stopSelfResult(latestStartId)) {
                         if (latestStartId == 0)
                             stopSelf()
@@ -98,7 +96,6 @@ class ProfileWorker : BaseService() {
             }
         }
 
-        // 任务登记完再更新：看门狗拿到旧 startId 时 stopSelf 会失败并继续等，不会误停新任务
         latestStartId = startId
 
         return START_NOT_STICKY
@@ -118,8 +115,6 @@ class ProfileWorker : BaseService() {
         } catch (e: Exception) {
             failed(imported.uuid, imported.name, e.message.sanitizeUrls() ?: "Unknown")
 
-            // scheduleNext 按 config.yaml 的修改时间算下一次；失败时文件没变，
-            // 不刷新时间会算出 0 间隔、立刻重试形成死循环
             importedDir.resolve(imported.uuid.toString())
                 .resolve("config.yaml")
                 .setLastModified(System.currentTimeMillis())

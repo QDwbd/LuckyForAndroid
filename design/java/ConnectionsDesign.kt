@@ -24,10 +24,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/**
- * 连接列表页：每秒由 ConnectionsActivity 喂一次数据。
- * 行集合（id+active）不变时只更新文字，不重建，避免闪烁和滚动跳动。
- */
 class ConnectionsDesign(context: Context, title: String) :
     Design<ConnectionsDesign.Request>(context) {
 
@@ -124,7 +120,7 @@ class ConnectionsDesign(context: Context, title: String) :
                 context.resolveThemedColor(R.attr.colorGlassCard)
             )
             setStrokeColor(context.resolveThemedColor(R.attr.colorGlassBorder))
-            // 整行点击进详情；行内关闭按钮自己消费点击，不冲突
+
             isClickable = true
             isFocusable = true
             setOnClickListener {
@@ -136,7 +132,6 @@ class ConnectionsDesign(context: Context, title: String) :
             setPadding(dp(16), dp(14), dp(16), dp(14))
         }
 
-        // 第一行：主机名 + 活跃/已关闭 + 关闭按钮
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -187,7 +182,6 @@ class ConnectionsDesign(context: Context, title: String) :
         }
         column.addView(header)
 
-        // 目标地址（源 -> 目标）
         val destination = when {
             info.source.isNotEmpty() && info.destination.isNotEmpty() ->
                 "${info.source} → ${info.destination}"
@@ -198,7 +192,6 @@ class ConnectionsDesign(context: Context, title: String) :
             column.addView(detailText(destination))
         }
 
-        // 策略 + 规则（payload 非空显示 payload）
         val rule = info.rulePayload.ifEmpty { info.rule }
         val policyLine = listOf(info.policy, rule)
             .filter { it.isNotEmpty() }

@@ -16,11 +16,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-/**
- * lucky://install-config 深链入口。无签名权限（浏览器等外部应用可达），
- * 因此导入前必须校验参数并经用户确认；启停控制仍在
- * [ExternalControlActivity] 的签名权限内。
- */
 class InstallConfigActivity : Activity(), CoroutineScope by MainScope() {
     private var importing = false
 

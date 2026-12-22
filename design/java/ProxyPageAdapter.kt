@@ -60,7 +60,7 @@ class ProxyPageAdapter(
         val holder = factory.newInstance()
 
         val toolbarHeight = config.context.getPixels(R.dimen.toolbar_height)
-        // 单组无页签栏时顶部只留工具栏高度
+
         val tabHeight = if (showTabs) {
             config.context.getPixels(R.dimen.tab_layout_height)
         } else {
@@ -106,7 +106,6 @@ class ProxyPageAdapter(
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
         this.parent = null
     }
-
 
     private var RecyclerView.position: Int
         get() {

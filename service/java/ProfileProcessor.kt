@@ -63,7 +63,7 @@ object ProfileProcessor {
                 null
 
             profileLock.withLock {
-                // 下载期间 pending 被改/删就明确报错，不能静默丢弃这次提交
+
                 if (PendingDao().queryByUUID(snapshot.uuid) != snapshot)
                     throw IllegalStateException("profile changed while applying, please retry")
 
@@ -115,7 +115,6 @@ object ProfileProcessor {
                 val imported = ImportedDao().queryByUUID(uuid)
                     ?: throw IllegalArgumentException("profile $uuid not found")
 
-                // File 配置没有远程源，自动/手动更新都不能覆盖它
                 if (imported.type == Profile.Type.File)
                     throw IllegalArgumentException("file profile cannot be updated")
 
@@ -138,7 +137,6 @@ object ProfileProcessor {
             profileLock.withLock {
                 val current = ImportedDao().queryByUUID(snapshot.uuid)
 
-                // 下载期间被删或源已变更：报错，不用旧源下载结果覆盖新配置
                 if (current == null || current.source != snapshot.source || current.type != snapshot.type)
                     throw IllegalStateException("profile changed while updating, please retry")
 
@@ -160,8 +158,6 @@ object ProfileProcessor {
         }
     }
 
-    // 原子替换 imported 目录：先完整复制到临时目录，再 rename 交换；
-    // 复制失败/崩溃时旧配置原样保留。调用方须持 profileLock。
     private fun replaceImported(context: Context, uuid: UUID) {
         val target = context.importedDir.resolve(uuid.toString())
         val tmp = context.importedDir.resolve("$uuid.tmp")
@@ -186,7 +182,6 @@ object ProfileProcessor {
         backup.deleteRecursively()
     }
 
-    // 上次替换在 rename 中途崩溃时，把备份目录恢复回来
     internal fun recoverImported(context: Context, uuid: UUID) {
         val target = context.importedDir.resolve(uuid.toString())
         val backup = context.importedDir.resolve("$uuid.old")
@@ -220,15 +215,14 @@ object ProfileProcessor {
         try {
             deferred.await()
         } catch (e: CancellationException) {
-            // Go 侧下载取消不了；等它真正结束再释放 processLock，
-            // 避免下一次 apply/update 与它同时写 processing 目录
+
             withContext(NonCancellable) {
                 runCatching { deferred.await() }
             }
 
             throw e
         } catch (e: LuckyException) {
-            // Go 错误信息可能带完整订阅 URL，抛给 UI 前脱敏
+
             throw LuckyException(e.message.sanitizeUrls() ?: "fetch failed")
         }
     }
@@ -281,9 +275,6 @@ object ProfileProcessor {
         }
     }
 
-    // 返回 [upload, download, total, expire]；取不到或解析失败返回 null，不影响保存。
-    // Go 侧下载不回传响应头，这里只发 Range 请求拿 subscription-userinfo 头，
-    // 拿到头立刻关连接，不再把整个订阅 body 下载第二遍。
     private fun fetchSubscriptionInfo(source: String): LongArray? {
         if (!source.startsWith("http://", true) &&
             !source.startsWith("https://", true)
@@ -332,7 +323,7 @@ object ProfileProcessor {
                 }
             }
         } catch (e: Exception) {
-            // 异常信息可能带完整订阅 URL，只记类型
+
             Log.w("Fetch subscription info failed: ${e.javaClass.simpleName}")
 
             null

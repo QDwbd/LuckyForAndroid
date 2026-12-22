@@ -40,7 +40,7 @@ import lucky.design.R
 abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
     CoroutineScope by MainScope(),
     Broadcasts.Observer {
-    
+
     protected val uiStore by lazy { UiStore(this) }
     protected val events = Channel<Event>(Channel.UNLIMITED)
     protected var activityStarted: Boolean = false
@@ -59,7 +59,6 @@ abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
 
     private var backgroundView: ImageView? = null
 
-    /** 自定义背景图垫在页面内容下面，全部页面共用；没设背景时原样返回。 */
     private fun wrapWithBackground(root: View): View {
         (root.parent as? ViewGroup)?.removeView(root)
 
@@ -99,7 +98,6 @@ abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
     private fun backgroundAlpha(): Float =
         1f - uiStore.backgroundTransparency.coerceIn(0, 100) / 100f
 
-    /** 透明度滑杆拖动时实时更新本页背景，不用重建页面。 */
     fun updateBackgroundAlpha() {
         backgroundView?.alpha = backgroundAlpha()
     }
@@ -127,7 +125,7 @@ abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
                     if (c.isActive)
                         c.resume(it)
                 }
-                // 协程取消（页面销毁等）时注销回调，不再悬挂等待结果
+
                 c.invokeOnCancellation {
                     launcher.unregister()
                 }
@@ -147,7 +145,7 @@ abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
     }
 
     override fun attachBaseContext(newBase: Context) {
-        // 字号档位乘在系统 fontScale 之上，保留无障碍设置
+
         val factor = UiStore(newBase).fontSize.factor
         if (factor == 1.0f) {
             super.attachBaseContext(newBase)
@@ -169,7 +167,7 @@ abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
 
     override fun onResume() {
         super.onResume()
-        // 背景图/透明度在别的页面改了，回来时刷新本页，不用重建页面
+
         val current = design
         if (current != null && BackgroundImage.exists(this) != (backgroundView != null)) {
             design = current
@@ -277,7 +275,7 @@ abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
 
         window.isAllowForceDarkCompat = false
         window.isSystemBarsTranslucentCompat = true
-        
+
         window.statusBarColor = resolveThemedColor(android.R.attr.statusBarColor)
         window.navigationBarColor = resolveThemedColor(android.R.attr.navigationBarColor)
 

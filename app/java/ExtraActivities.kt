@@ -15,7 +15,6 @@ private fun dirSize(file: File): Long {
     return file.walkTopDown().filter { it.isFile }.sumOf { it.length() }
 }
 
-/** A7 存储占用：分项统计 + 清日志/缓存（不动配置）。 */
 class StorageActivity : BaseActivity<SimpleToolDesign>() {
     override suspend fun main() {
         val design = SimpleToolDesign(this)

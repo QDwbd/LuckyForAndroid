@@ -65,7 +65,6 @@ object Bridge {
 
         val ctx = Global.application
 
-        // 故意 detach 后保活不关闭：nativeInit 不接收这个 fd，用途未核实前不要关
         ParcelFileDescriptor.open(File(ctx.packageCodePath), ParcelFileDescriptor.MODE_READ_ONLY)
             .detachFd()
 

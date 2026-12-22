@@ -21,12 +21,6 @@ func patchOverride(cfg *config.RawConfig, _ string) {
 	applyOverride(cfg, ReadOverride(OverrideSlotSession), "session")
 }
 
-// 先把 override 解码到一个空副本校验，成功了才解码进 cfg。
-// 直接解码进 cfg 时中途报错会让前面的字段已经生效（部分生效）；
-// 副本与 cfg 字段类型完全相同，类型/语法错误在副本上就会暴露，
-// 校验通过后对 cfg 的解码不会再中途失败。深拷贝 cfg 再解码也能做，
-// 但 RawConfig 里有 OrderedMap、枚举等类型，JSON 往返可能丢东西，
-// 不如这个简单可靠。用 Unmarshal 而不是 Decoder，尾部垃圾也算错。
 func applyOverride(cfg *config.RawConfig, content string, slot string) {
 	if strings.TrimSpace(content) == "" {
 		return
@@ -94,7 +88,7 @@ func patchListeners(cfg *config.RawConfig, _ string) {
 		if proxyType, existType := mapping["type"].(string); existType {
 			switch proxyType {
 			case "tproxy", "redir", "tun":
-				continue // remove those listeners which is not supported
+				continue
 			}
 		}
 		newListeners = append(newListeners, mapping)
@@ -108,9 +102,9 @@ func patchProviders(cfg *config.RawConfig, profileDir string) {
 		if len(path) > 0 {
 			path = common.ResolveAsRoot(path)
 		} else if url, ok := provider["url"].(string); ok {
-			path = prefix + "/" + utils.MakeHash([]byte(url)).String() // same as C.GetPathByHash
+			path = prefix + "/" + utils.MakeHash([]byte(url)).String()
 		} else {
-			return // both path and url is empty, WTF???
+			return
 		}
 		provider["path"] = profileDir + "/providers/" + path
 	})
@@ -129,7 +123,7 @@ func validConfig(cfg *config.RawConfig, _ string) error {
 }
 
 func process(cfg *config.RawConfig, profileDir string) error {
-	// patchExternalController must before patchOverride, so we only apply ExternalController in Override settings
+
 	patchExternalController(cfg, profileDir)
 	patchOverride(cfg, profileDir)
 	patchGeneral(cfg, profileDir)

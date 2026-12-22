@@ -113,8 +113,7 @@ void jni_attach_thread(struct _scoped_jni *jni) {
     if ((*vm)->GetEnv(vm, (void **) &jni->env, JNI_VERSION_1_6) == JNI_OK) {
         jni->require_release = 0;
     } else {
-        // attach 失败不 abort：env 留空，调用方判空后返回默认值，
-        // 一次回调失败不该把整个进程带走
+
         if ((*vm)->AttachCurrentThread(vm, &jni->env, NULL) != JNI_OK) {
             __android_log_write(ANDROID_LOG_ERROR, "Lucky", "AttachCurrentThread failed");
             jni->env = NULL;
@@ -124,8 +123,6 @@ void jni_attach_thread(struct _scoped_jni *jni) {
         jni->require_release = 1;
     }
 
-    // 回调只返回 int/void，local ref 不需要逃逸；用 frame 统一回收，
-    // 避免已 attach 线程上 local ref 累积撞 ART 上限
     if ((*jni->env)->PushLocalFrame(jni->env, 16) != JNI_OK) {
         __android_log_write(ANDROID_LOG_ERROR, "Lucky", "PushLocalFrame failed");
         jni_catch_exception(jni->env);

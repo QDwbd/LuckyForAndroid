@@ -55,7 +55,6 @@ class ProfilesDesign(context: Context) : Design<ProfilesDesign.Request>(context)
         }
     }
 
-    // Url/External 配置可更新；「只添加节点」的订阅 File 配置记了订阅源，也可更新
     fun canUpdate(profile: Profile): Boolean =
         profile.imported && (profile.type != Profile.Type.File ||
             context.getSharedPreferences("subscription_sources", Context.MODE_PRIVATE)

@@ -5,12 +5,6 @@ import lucky.design.NodeManageDesign
 import lucky.design.R
 import lucky.service.model.Profile
 
-/**
- * 工具页配置段管理（EXTRA_MODE）：
- * group=策略组编辑，provider=proxy/rule providers 增删改。
- * 编辑仿节点管理：全字段表单、必填提示、选填留空不写入、改名同步引用，
- * 保存走 pending+commit 内核校验。
- */
 class ConfigManageActivity : YamlManageActivity() {
     companion object {
         const val EXTRA_MODE = "mode"

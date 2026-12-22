@@ -15,10 +15,6 @@ import lucky.design.util.layoutInflater
 import lucky.design.util.root
 import lucky.design.util.secondaryTextColor
 
-/**
- * 工具页子页面共用骨架：复用设置页的滚动容器 + 标题栏，
- * 内容程序化排布。setter 均在主线程调用（Activity 的 main 协程）。
- */
 abstract class ToolPageDesign<R>(context: Context) : Design<R>(context) {
     private val binding = DesignSettingsCommonBinding
         .inflate(context.layoutInflater, context.root, false)
@@ -50,7 +46,6 @@ abstract class ToolPageDesign<R>(context: Context) : Design<R>(context) {
         column.addView(this)
     }
 
-    /** 一行「标签 + 值」，返回值的 TextView 供后续更新。 */
     protected fun infoRow(label: String): TextView {
         val labelView = TextView(context).apply {
             text = label

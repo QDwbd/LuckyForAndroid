@@ -67,9 +67,7 @@ func Load(path string) error {
 		return err
 	}
 
-	// like hub.Parse()
 	hub.ApplyConfig(cfg)
-
 
 	applyGeoAutoUpdate(rawCfg.GeoAutoUpdate, rawCfg.GeoUpdateInterval)
 
@@ -90,7 +88,5 @@ func LoadDefault() {
 
 	hub.ApplyConfig(cfg)
 
-
-	// reset/默认配置没有 geo-auto-update，停掉之前配置起的定时器
 	applyGeoAutoUpdate(false, 0)
 }

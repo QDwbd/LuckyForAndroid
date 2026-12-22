@@ -36,7 +36,6 @@ import com.google.zxing.common.HybridBinarizer
 import lucky.design.R
 import kotlin.math.abs
 
-/** 扫码页：Camera2 预览 + ZXing 解码，扫到内容 setResult 返回。 */
 class ScanActivity : Activity() {
     private var camera: CameraDevice? = null
     private var session: CameraCaptureSession? = null
@@ -121,8 +120,7 @@ class ScanActivity : Activity() {
         val characteristics = manager.getCameraCharacteristics(cameraId)
         sensorOrientation =
             characteristics.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 90
-        // 选设备支持的 YUV 尺寸里最接近 1920x1080 的：长链接二维码很密，
-        // 1280x720 糊在一起解不出来；固定写死不支持的尺寸还会建会话失败
+
         val map: StreamConfigurationMap? =
             characteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
         val sizes = map?.getOutputSizes(ImageFormat.YUV_420_888)
@@ -176,7 +174,7 @@ class ScanActivity : Activity() {
                 val request = camera!!.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
                 request.addTarget(surface)
                 request.addTarget(reader!!.surface)
-                // 显式开连续对焦：近距离扫密集二维码没对焦就是糊的
+
                 request.set(
                     CaptureRequest.CONTROL_AF_MODE,
                     CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE
@@ -192,7 +190,6 @@ class ScanActivity : Activity() {
         }, handler)
     }
 
-    /** 预览方向/比例修正：传感器是横向的，竖屏不修正画面会旋转拉伸，很难对准。 */
     private fun configureTransform(viewWidth: Int, viewHeight: Int) {
         if (viewWidth == 0 || viewHeight == 0) return
         val rotation = windowManager.defaultDisplay.rotation
@@ -227,7 +224,7 @@ class ScanActivity : Activity() {
             bytes, plane.rowStride, image.height,
             0, 0, image.width, image.height, false
         )
-        // 先解中心方形区域（二维码一般对准中间，快且少干扰），不行再全幅
+
         val side = (minOf(image.width, image.height) * 0.8).toInt()
         val center = PlanarYUVLuminanceSource(
             bytes, plane.rowStride, image.height,
@@ -252,7 +249,7 @@ class ScanActivity : Activity() {
             try {
                 return zxing.decodeWithState(bitmap).text
             } catch (e: Exception) {
-                // 换下一种二值化继续试
+
             }
         }
         return null

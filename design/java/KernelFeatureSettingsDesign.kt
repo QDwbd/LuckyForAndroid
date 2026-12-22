@@ -217,7 +217,6 @@ class KernelFeatureSettingsDesign(
 
             sniffer.listener?.onChanged()
 
-
             category(R.string.experimental_setting)
 
             selectableList(
@@ -299,7 +298,6 @@ class KernelFeatureSettingsDesign(
 
             category(R.string.geox_files)
 
-            // 以下行标题暂无 strings 资源，直接写死中文（title 参数传占位资源后在 configure 里覆盖）
             selectableList(
                 value = configuration::geoAutoUpdate,
                 values = booleanValues,
@@ -405,7 +403,7 @@ class KernelFeatureSettingsDesign(
                     requests.trySend(Request.ImportCountry)
                 }
             }
-            
+
             clickable (
                 title = R.string.import_asn_file,
                 summary = R.string.press_to_import,

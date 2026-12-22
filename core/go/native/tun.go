@@ -1,6 +1,5 @@
 package main
 
-//#include "bridge.h"
 import "C"
 
 import (
@@ -27,8 +26,6 @@ type remoteTun struct {
 	limit  *semaphore.Weighted
 }
 
-// enter 占一个回调名额；已关闭时当场归还并返回 ok=false，
-// 调用方拿到 ok=true 后必须 defer release() 归还。close 的 Acquire(4) 不走这里。
 func (t *remoteTun) enter() (release func(), ok bool) {
 	_ = t.limit.Acquire(context.Background(), 1)
 
@@ -62,12 +59,7 @@ func (t *remoteTun) querySocketUid(protocol int, source, target string) int {
 }
 
 func (t *remoteTun) close() {
-	// 先置 closed，新进来的回调直接返回，不再排队等信号量；
-	// 之后等已在飞的回调全部返回才能 release_object，
-	// 否则 Kotlin 对象被删时回调还在用它（use-after-free）。
-	// 若某个回调本身永久卡住（protect/querySocketUid 不返回），
-	// 这里仍会一直等——强行超时释放有崩溃风险，需真机确认
-	// 回调是否真的会卡，再决定要不要加超时泄漏式放弃。
+
 	t.closed.Store(true)
 
 	_ = t.limit.Acquire(context.TODO(), 4)

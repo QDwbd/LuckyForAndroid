@@ -12,7 +12,6 @@ import (
 	"github.com/metacubex/mihomo/tunnel"
 )
 
-// findProxy 先查顶层 proxies，再查各 provider 里的节点。
 func findProxy(name string) C.Proxy {
 	if p := tunnel.Proxies()[name]; p != nil {
 		return p
@@ -27,7 +26,6 @@ func findProxy(name string) C.Proxy {
 	return nil
 }
 
-// DelayTest 单节点延迟测试，返回毫秒；失败返回 error。
 func DelayTest(name, url string, timeoutMs int) (int, error) {
 	p := findProxy(name)
 	if p == nil {
@@ -48,7 +46,6 @@ func DelayTest(name, url string, timeoutMs int) (int, error) {
 	return int(delay), nil
 }
 
-// ResetSelector 清除自动组的手动固定，恢复自动选择。
 func ResetSelector(name string) bool {
 	p := tunnel.Proxies()[name]
 	if p == nil {
@@ -85,13 +82,12 @@ type ProxyDetail struct {
 	History []DelayPoint `json:"history"`
 }
 
-// QueryProxyDetail 节点详情：延迟历史、UDP/XUDP/TFO 标记、存活状态。
 func QueryProxyDetail(name string) *ProxyDetail {
 	p := findProxy(name)
 	if p == nil {
 		return nil
 	}
-	// alive/udp/xudp/tfo 等取自内核 MarshalJSON，与 /proxies 接口一致
+
 	detail := &ProxyDetail{Name: p.Name(), Type: p.Type().String(), History: []DelayPoint{}}
 	if raw, err := json.Marshal(p); err == nil {
 		var m map[string]any

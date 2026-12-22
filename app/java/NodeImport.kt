@@ -19,17 +19,12 @@ import java.net.URL
 import java.util.UUID
 import kotlin.coroutines.resume
 
-/**
- * 扫码/剪贴板识别到的链接导入，返回节点所在配置 uuid，识别不了/取消返回 null。
- * 节点全部添加到当前在用的配置（同步策略组引用），没有配置才用内置模板新建；
- * 订阅/YAML 选「添加整个配置」时整份新建，不动当前配置。
- */
 suspend fun Context.importNodeLink(text: String?): UUID? {
     return when (val result = NodeLink.parse(text) ?: return null) {
         is NodeLink.Result.Nodes ->
             addNodes(result.name, result.entries, subscriptionUrl = null)
         is NodeLink.Result.YamlConfig -> {
-            // YAML 配置弹窗询问：只提取节点，还是添加整个配置
+
             when (askChoice(R.string.yaml_choice_title)) {
                 true -> addNodes(result.name, result.entries, subscriptionUrl = null)
                 false -> createWholeProfile(result.name, result.wholeYaml)
@@ -37,22 +32,22 @@ suspend fun Context.importNodeLink(text: String?): UUID? {
             }
         }
         is NodeLink.Result.Subscription -> {
-            // 订阅链接弹窗询问：只添加节点，还是添加整个配置
+
             when (askChoice(R.string.subscription_choice_title)) {
                 true -> {
-                    // 只添加节点：拉取内容识别节点，并记住订阅源供更新
+
                     val content = fetchSubscription(result.url) ?: return null
                     when (val parsed = NodeLink.parse(content)) {
                         is NodeLink.Result.Nodes ->
                             addNodes(parsed.name, parsed.entries, result.url)
-                        // 订阅内容是 YAML 时直接提取节点，不再问一遍
+
                         is NodeLink.Result.YamlConfig ->
                             addNodes(parsed.name, parsed.entries, result.url)
                         else -> null
                     }
                 }
                 false -> {
-                    // 添加整个配置：按 Url 配置整份导入
+
                     withProfile {
                         create(Profile.Type.Url, "订阅").also {
                             patch(it, "订阅", result.url, 0)
@@ -66,7 +61,6 @@ suspend fun Context.importNodeLink(text: String?): UUID? {
     }
 }
 
-/** 节点添加到当前配置；没有当前配置时用内置模板新建。 */
 private suspend fun Context.addNodes(
     name: String,
     entries: String,
@@ -80,8 +74,6 @@ private suspend fun Context.addNodes(
     if (active.type == Profile.Type.File)
         return mergeIntoProfile(active, yaml, entries, subscriptionUrl)
 
-    // 订阅/外部配置直接改会被更新覆盖：弹窗确认后克隆为文件配置，
-    // 节点加进克隆配置并切换过去，原配置不动
     if (!askClone(active.name)) return null
     val cloneUuid = withProfile { clone(active.uuid) }
     try {
@@ -98,7 +90,6 @@ private suspend fun Context.addNodes(
     }
 }
 
-/** 合并节点进已有配置并保存（patch 写 pending，commit 内核校验，不过不落盘）。 */
 private suspend fun Context.mergeIntoProfile(
     profile: Profile,
     yaml: String,
@@ -123,7 +114,6 @@ private suspend fun Context.mergeIntoProfile(
     return profile.uuid
 }
 
-/** 没有当前配置：内置模板填节点新建 File 配置。 */
 private suspend fun Context.createTemplateProfile(
     name: String,
     entries: String,
@@ -140,7 +130,7 @@ private suspend fun Context.createTemplateProfile(
 private suspend fun Context.createWholeProfile(name: String, yaml: String): UUID =
     withProfile {
         create(Profile.Type.File, name).also { uuid ->
-            // pending 目录与服务进程同一 filesDir，直接写 config.yaml 再 commit 校验
+
             val config = File(filesDir, "pending/$uuid/config.yaml")
             config.parentFile?.mkdirs()
             config.writeText(yaml)
@@ -154,10 +144,6 @@ private suspend fun Context.readImportedConfig(uuid: UUID): String =
             .takeIf { it.exists() }?.readText().orEmpty()
     }
 
-// 「只添加节点」的订阅源记在这里（uuid -> [{url, names}]），names 是该订阅
-// 添加进这个配置的节点名，更新时只换这些节点，不弹窗、其它节点不动。
-// 旧格式是纯 url 字符串（names 不明，更新时按当前全部节点处理）。
-// ProfilesDesign.canUpdate 读同一份，改名要两边一起改。
 private const val SUBSCRIPTION_PREFS = "subscription_sources"
 
 private data class SubscriptionSource(val url: String, val names: List<String>?)
@@ -195,10 +181,6 @@ private fun Context.saveSubscriptionSources(
         .apply()
 }
 
-/**
- * 添加节点后记订阅源：旧格式源先把添加前的节点名补上（之后更新才不会误删
- * 手动添加的节点）；本次是订阅添加时记下该订阅的节点名，同链接覆盖旧记录。
- */
 private fun Context.recordSubscription(
     uuid: UUID,
     yamlBefore: String,
@@ -225,10 +207,6 @@ fun Context.clearSubscriptionSource(uuid: UUID) {
         .edit().remove(uuid.toString()).apply()
 }
 
-/**
- * 更新「只添加节点」的订阅：拉取每个订阅源、识别节点，替换当初添加进这个
- * 配置的那些节点，其它节点和配置内容不动，不弹窗。
- */
 suspend fun Context.updateNodesOnlyProfile(uuid: UUID, name: String): Boolean {
     val sources = loadSubscriptionSources(uuid)
     if (sources.isEmpty()) return false
@@ -237,7 +215,6 @@ suspend fun Context.updateNodesOnlyProfile(uuid: UUID, name: String): Boolean {
     val yaml = readImportedConfig(uuid)
     if (yaml.isBlank()) return false
 
-    // 先全部拉取识别成功再动配置，任一失败原配置不变
     val fetched = sources.map { source ->
         val content = fetchSubscription(source.url) ?: return false
         val entries = when (val parsed = NodeLink.parse(content)) {
@@ -248,7 +225,6 @@ suspend fun Context.updateNodesOnlyProfile(uuid: UUID, name: String): Boolean {
         source to entries
     }
 
-    // 移除当初添加的节点（旧格式源节点名不明，按当前全部节点处理）
     val oldNames = if (sources.any { it.names == null })
         NodeYaml.parse(yaml).map { it.name }
     else sources.flatMap { it.names.orEmpty() }
@@ -274,7 +250,6 @@ suspend fun Context.updateNodesOnlyProfile(uuid: UUID, name: String): Boolean {
         throw e
     }
 
-    // 按每个订阅的节点数切分最终节点名，更新记录
     var offset = 0
     val updated = fetched.map { (source, entries) ->
         val count = NodeYaml.entryNames(entries).size
@@ -286,7 +261,6 @@ suspend fun Context.updateNodesOnlyProfile(uuid: UUID, name: String): Boolean {
     return true
 }
 
-/** true=只添加节点，false=添加整个配置，null=取消。 */
 private suspend fun Context.askChoice(titleRes: Int): Boolean? =
     withContext(Dispatchers.Main) {
         suspendCancellableCoroutine { cont ->
@@ -310,7 +284,6 @@ private suspend fun Context.askChoice(titleRes: Int): Boolean? =
         }
     }
 
-/** 当前配置不能直接改时，询问是否克隆为文件配置添加节点。 */
 private suspend fun Context.askClone(profileName: String): Boolean =
     withContext(Dispatchers.Main) {
         suspendCancellableCoroutine { cont ->
@@ -338,7 +311,7 @@ private suspend fun fetchSubscription(url: String): String? = withContext(Dispat
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 15_000
         conn.readTimeout = 15_000
-        // 用通用客户端 UA，多数机场返回节点链接/base64，而不是 Lucky YAML
+
         conn.setRequestProperty("User-Agent", "Shadowrocket/2.2.45")
         conn.inputStream.bufferedReader().use { it.readText() }
     } catch (e: Exception) {

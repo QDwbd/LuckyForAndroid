@@ -1,6 +1,5 @@
 package main
 
-//#include "bridge.h"
 import "C"
 
 import (

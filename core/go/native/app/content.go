@@ -17,9 +17,6 @@ func OpenContent(url string) (*os.File, error) {
 		return nil, err
 	}
 
-	// 必须非阻塞：否则 os.File 走不了 Go 的 poller，SetReadDeadline
-	// 失效，content provider 卡住时读取 goroutine 永久阻塞、60 秒
-	// 超时形同虚设。设不上就报错，别带着隐患继续读。
 	if err := syscall.SetNonblock(fd, true); err != nil {
 		_ = syscall.Close(fd)
 

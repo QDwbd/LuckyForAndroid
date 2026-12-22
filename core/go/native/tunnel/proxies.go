@@ -71,10 +71,6 @@ func QueryProxyGroupNames(excludeNotSelectable bool) []string {
 		}
 	}
 
-	// 配置里一个 proxy-group 都没有时（如只有节点），
-	// 补 GLOBAL 让策略页能选全部节点；GLOBAL 是 Selector，
-	// excludeNotSelectable 时也可选，不破坏过滤语义。
-	// 有组但全被过滤掉时不补，保持过滤结果为空。
 	if !hasGroup && mode != tunnel.Global {
 		result = append(result, "GLOBAL")
 	}
@@ -82,8 +78,6 @@ func QueryProxyGroupNames(excludeNotSelectable bool) []string {
 	return result
 }
 
-// groupIcon 取各组结构体上的 Icon 字段（配置里 icon: 的值），
-// 没有的组类型返回空串。
 func groupIcon(g outboundgroup.ProxyGroup) string {
 	switch v := g.(type) {
 	case *outboundgroup.Selector:

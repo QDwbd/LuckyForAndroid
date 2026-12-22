@@ -4,19 +4,12 @@ build/
 /app/premium/release
 /captures
 
-# Ignore Gradle GUI config
 gradle-app.setting
 
-# Avoid ignoring Gradle wrapper jar targetFile (.jar files are usually ignored)
 !gradle-wrapper.jar
 
-# Cache of project
 .gradletasknamecache
 
-# # Work around https://youtrack.jetbrains.com/issue/IDEA-116898
-# gradle/wrapper/gradle-wrapper.properties
-
-# Ignore IDEA config
 *.iml
 /.idea/*
 !/.idea/codeStyles
@@ -25,40 +18,28 @@ gradle-app.setting
 /core/go/.idea/*
 !/core/go/.idea/codeStyles
 
-# Ignore builtin geofiles
 app/assets
 
-# KeyStore
 signing.properties
 *.keystore
 *.jks
 
-# clion cmake build
 cmake-build-*
 
-# local.properties
 local.properties
 
-
-# tracker
 tracker.properties
 
-# vscode
 .vscode
 
-# cxx
 .cxx
 
 *.hprof
 
-# firebase
 google-services.json
 
-# Dolphin
 .directory
 
-# logs
 *.log
 
-# MacOS
 .DS_Store

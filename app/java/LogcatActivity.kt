@@ -73,7 +73,7 @@ class LogcatActivity : BaseActivity<LogcatDesign>() {
                     finish()
                 }
                 LogcatDesign.Request.Export -> {
-                    // 工具栏导出：整份历史文件（原有行为）
+
                     exportMessages(design, messages, file.date, file.fileName)
                 }
                 LogcatDesign.Request.ExportFiltered -> {
@@ -199,10 +199,6 @@ class LogcatActivity : BaseActivity<LogcatDesign>() {
         }
     }
 
-    /**
-     * 文本分享（项目没有 FileProvider，不分享文件）：
-     * 过长只保留最后约 10 万字并注明截断，避免 Binder 事务超限。
-     */
     private fun shareMessages(messages: List<LogMessage>) {
         val format = SimpleDateFormat("HH:mm:ss", Locale.US)
         var text = messages.joinToString("\n") {

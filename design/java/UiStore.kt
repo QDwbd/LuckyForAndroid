@@ -76,7 +76,6 @@ class UiStore(context: Context) {
         values = FontSize.values()
     )
 
-    /** 自定义背景图透明度（百分比，0=不透明，100=全透明）。 */
     var backgroundTransparency: Int by store.int(
         key = "background_transparency",
         defaultValue = 60

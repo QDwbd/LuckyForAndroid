@@ -64,7 +64,6 @@ class StatusProvider : ContentProvider() {
 
         private const val LUCKY_SERVICE_RUNNING_FILE = "service_running.lock"
 
-        // 单线程执行器保证启停顺序不乱；文件 IO 不占主线程
         private val bootFileExecutor = Executors.newSingleThreadExecutor()
 
         @Volatile
@@ -77,8 +76,6 @@ class StatusProvider : ContentProvider() {
                 }
             }
 
-        // owner 正在退出（收到停止请求或 runtime 已结束）时为 true；
-        // 期间到达的启动请求记入 pendingRestart，owner 销毁后重新拉起，避免快速停→启丢失
         @Volatile
         var stopping: Boolean = false
 
@@ -88,7 +85,6 @@ class StatusProvider : ContentProvider() {
         @Volatile
         var stopReason: String? = null
 
-        // 每代 owner 递增；旧 runtime 的收尾不能污染新一代的状态
         @Volatile
         var generation: Int = 0
             private set

@@ -5,28 +5,17 @@ import android.util.Base64
 import org.json.JSONObject
 import java.net.URLDecoder
 
-/**
- * 节点分享链接解析（像 Shadowrocket 扫码/剪贴板导入）。
- * mihomo 内核支持的协议有分享链接格式的都支持：
- * ss/ssr/vmess/vless/trojan/hysteria/hysteria2/tuic/socks5/http(s)代理/
- * wireguard/snell/anytls/mieru/ssh，及 http(s) 订阅链接（无账号密码时）、
- * base64 全格式（整段订阅、套娃、多行混合、链接内编码部分）、YAML 配置文本、
- * Shadowrocket 旧式格式（userinfo base64、remarks/peer/tls/udp/xtls/obfs 等参数）。
- * 内核不支持：naive、socks4；direct/dns/reject 无链接格式。
- */
 object NodeLink {
     sealed class Result {
-        /** 订阅链接：弹窗询问只添加节点还是添加整个配置 */
+
         data class Subscription(val url: String) : Result()
 
-        /** 节点条目（proxies 段内容）和节点名，添加到当前配置或填模板新建 */
         data class Nodes(
             val name: String,
             val entries: String,
             val names: List<String>
         ) : Result()
 
-        /** YAML 配置文本：弹窗询问只提取节点还是添加整个配置 */
         data class YamlConfig(
             val name: String,
             val entries: String,
@@ -42,7 +31,6 @@ object NodeLink {
         "wireguard://", "wg://", "snell://", "anytls://", "mieru://", "ssh://"
     )
 
-    // http(s) 带账号密码的是代理节点链接，不带的是订阅链接
     private fun isNodeLink(link: String): Boolean =
         schemes.any { link.startsWith(it, true) } ||
             ((link.startsWith("http://", true) || link.startsWith("https://", true)) &&
@@ -51,23 +39,19 @@ object NodeLink {
     private val uuidRegex =
         Regex("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
-    /** 节点名：#fragment 优先，其次 Shadowrocket 的 remarks 参数 */
     private fun nameOf(uri: Uri, default: String): String =
         uri.fragment?.let { decode(it) }?.ifEmpty { null }
             ?: uri.getQueryParameter("remarks")?.ifEmpty { null }
             ?: default
 
-    /** userinfo 原样百分号解码（不把 base64 的 + 变成空格） */
     private fun userInfoOf(uri: Uri): String? = uri.encodedUserInfo?.let { Uri.decode(it) }
 
-    /** 旧式 userinfo 取 uuid：纯 uuid / 明文 auto:uuid / base64(auto:uuid) */
     private fun extractUuid(userInfo: String): String? {
         uuidRegex.find(userInfo)?.let { return it.value }
         val decoded = decodeBase64Deep(userInfo) { uuidRegex.containsMatchIn(it) } ?: return null
         return uuidRegex.find(decoded)?.value
     }
 
-    /** 旧式 vmess userinfo 取 cipher 和 uuid：明文 cipher:uuid / base64(cipher:uuid) / 纯 uuid */
     private fun extractCipherUuid(userInfo: String): Pair<String, String>? {
         val plain = if (uuidRegex.containsMatchIn(userInfo)) userInfo
         else decodeBase64Deep(userInfo) { uuidRegex.containsMatchIn(it) } ?: return null
@@ -77,7 +61,6 @@ object NodeLink {
         return cipher to uuid
     }
 
-    /** 旧式 trojan 密码是 base64(password)，带 remarks/peer 等旧参数时才解，避免误解明文密码 */
     private fun extractPassword(userInfo: String, oldFormat: Boolean): String {
         if (oldFormat) {
             decodeBase64Deep(userInfo) { d ->
@@ -93,7 +76,6 @@ object NodeLink {
         val text = raw?.trim().orEmpty()
         if (text.isEmpty() || depth > 5) return null
 
-        // 节点链接（多行混合、每行 base64、base64 套 base64 都递归解开收集）
         val links = collectLinks(text, depth)
         if (links.isNotEmpty()) {
             val proxies = links.mapNotNull { parseNode(it) }
@@ -105,15 +87,12 @@ object NodeLink {
                 )
         }
 
-        // YAML 配置文本（Lucky/mihomo 格式）
         parseYamlProxies(text)?.let { return it }
 
-        // 整段 base64（订阅内容、套娃编码、base64 里是 YAML/订阅链接）
         decodeWholeBase64(text)?.let { decoded ->
             if (decoded != text) parse(decoded, depth + 1)?.let { return it }
         }
 
-        // 单个 http(s) 链接当订阅
         if ((text.startsWith("http://", true) || text.startsWith("https://", true)) &&
             !text.contains(Regex("\\s"))
         ) {
@@ -124,12 +103,10 @@ object NodeLink {
         return null
     }
 
-    /** 收集文本里所有节点链接：明文行、base64 行、整段 base64 递归解码。 */
     private fun collectLinks(text: String, depth: Int): List<String> {
         if (depth > 5) return emptyList()
         val links = mutableListOf<String>()
 
-        // vmess/ss/ssr 的 base64 载荷被换行折断时先拼回去
         val joined = if (Regex("(?i)^(vmess|ss|ssr)://[A-Za-z0-9+/=_\\s-]+(#.*)?$", RegexOption.DOT_MATCHES_ALL)
                 .matches(text)
         ) text.replace(Regex("\\s+"), "") else text
@@ -139,12 +116,11 @@ object NodeLink {
             if (link.isEmpty()) continue
             when {
                 isNodeLink(link) -> links.add(link)
-                // 每行单独 base64 编码（里面可能是链接、也是 base64、或多行）
+
                 else -> decodeBase64Token(link)?.let { links.addAll(collectLinks(it, depth + 1)) }
             }
         }
 
-        // 整段 base64（带换行折断的订阅内容）
         if (links.isEmpty()) {
             decodeWholeBase64(text)?.let { decoded ->
                 if (decoded != text) links.addAll(collectLinks(decoded, depth + 1))
@@ -158,7 +134,6 @@ object NodeLink {
         return decodeBase64Token(compact)
     }
 
-    /** 像 base64 才解，解出来必须是可打印文本，防止普通词误解。 */
     private fun decodeBase64Token(token: String): String? {
         if (token.length < 16) return null
         if (!token.matches(Regex("^[A-Za-z0-9+/_-]+={0,2}$"))) return null
@@ -167,7 +142,6 @@ object NodeLink {
         return decoded
     }
 
-    /** base64 套 base64：一直解到满足条件或解不动为止。 */
     private fun decodeBase64Deep(value: String, accept: (String) -> Boolean): String? {
         var current = value.trim().replace(Regex("\\s+"), "")
         repeat(5) {
@@ -191,7 +165,7 @@ object NodeLink {
         val names = Regex("""(?m)^\s*-\s*\{?\s*name:\s*'?([^',}\n]+)'?""")
             .findAll(entries).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.toList()
         if (names.isEmpty()) return null
-        // 条目统一缩进到 proxies 下面（- 在第 2 列）
+
         val baseIndent = entries.lines()
             .firstOrNull { it.trimStart().startsWith("-") }
             ?.takeWhile { it == ' ' }?.length ?: 2
@@ -205,13 +179,11 @@ object NodeLink {
         return Result.YamlConfig(names.first(), normalized, names, text)
     }
 
-    // 用内置模板（全局设置/策略组/规则集/规则）新建配置，只换 proxies 和组里节点名
     fun templateYaml(entries: String, names: List<String>, template: String): String =
         template
             .replace("__PROXIES__", entries.trimEnd())
             .replace("__NODES__", names.joinToString(", ") { q(it) })
 
-    /** 返回 节点名 to proxies 条目 yaml */
     private fun parseNode(link: String): Pair<String, String>? = try {
         when {
             link.startsWith("ssr://", true) -> parseSsr(link)
@@ -242,16 +214,14 @@ object NodeLink {
     }
 
     private fun parseSs(link: String): Pair<String, String>? {
-        // ss://base64(method:password)@host:port#name
-        // ss://method:password@host:port#name（SIP002 明文或 base64 userinfo）
-        // ss://base64(method:password@host:port)#name（旧格式）
+
         val uri = Uri.parse(link)
         val name = nameOf(uri, "SS")
         var method: String
         var password: String
         var host: String
         var port: Int
-        // SIP002 plugin 参数，或 Shadowrocket 旧式 obfs/obfs-host 参数
+
         var plugin: String? = uri.getQueryParameter("plugin")
             ?: uri.getQueryParameter("obfs")?.let { obfs ->
                 "obfs-local;obfs=$obfs" +
@@ -319,9 +289,6 @@ object NodeLink {
         }
     }
 
-    // vmess://base64(JSON) 标准格式
-    // 旧式（Shadowrocket）：vmess://base64(cipher:uuid)@host:port?remarks=&tls=1&peer=&obfs=websocket&obfsParam=&path=&alterId=
-    //                    vmess://base64(cipher:uuid@host:port)?remarks=...（整体 base64）
     private fun parseVmess(link: String): Pair<String, String>? {
         val body = link.substring(8).substringBefore('?').substringBefore('#')
         if (!body.contains('@')) {
@@ -453,13 +420,9 @@ object NodeLink {
         }
     }
 
-    // 标准：vless://uuid@host:port?security=reality&sni=&flow=&pbk=&fp=#name
-    // 旧式（Shadowrocket）：vless://base64(auto:uuid)@host:port?remarks=&tls=1&peer=&udp=1&xtls=2&pbk=&fingerprint=
-    //                    trojan://base64(password)@host:port?remarks=&peer=&tls=1&udp=1
-    //                    整体 base64：vless://base64(auto:uuid@host:port)?remarks=...
     private fun parseVlessTrojan(link: String, type: String): Pair<String, String>? {
         val uri = Uri.parse(link)
-        // 整体 base64 时链接里没有 @，Uri 会把 base64 串当 host（userInfo 为 null）
+
         if (uri.host == null || userInfoOf(uri) == null) {
             val body = link.substringAfter("://").substringBefore('?').substringBefore('#')
             val plain = decodeBase64Deep(body) { it.contains('@') } ?: return null
@@ -642,7 +605,6 @@ object NodeLink {
         }
     }
 
-    // hysteria://auth@host:port?protocol=udp&peer=sni&insecure=1&upmbps=&downmbps=&obfs=&mport=
     private fun parseHysteria(link: String): Pair<String, String>? {
         val uri = Uri.parse(link)
         val host = uri.host ?: return null
@@ -661,7 +623,7 @@ object NodeLink {
             appendLine("    port: $port")
             if (ports.isNotEmpty()) appendLine("    ports: ${q(ports)}")
             appendLine("    protocol: ${q(uri.getQueryParameter("protocol") ?: "udp")}")
-            // 内核要求 up/down 必填，没写就给默认值
+
             appendLine("    up: ${q(if (up.all { it.isDigit() }) "$up Mbps" else up)}")
             appendLine("    down: ${q(if (down.all { it.isDigit() }) "$down Mbps" else down)}")
             if (auth.isNotEmpty()) appendLine("    auth-str: ${q(auth)}")
@@ -677,7 +639,6 @@ object NodeLink {
         }
     }
 
-    // wireguard://private-key@host:port?publickey=&presharedkey=&address=10.0.0.2/32&mtu=&reserved=1,2,3
     private fun parseWireGuard(link: String): Pair<String, String>? {
         val uri = Uri.parse(link)
         val host = uri.host ?: return null
@@ -715,7 +676,6 @@ object NodeLink {
         }
     }
 
-    // snell://psk@host:port?version=3&obfs=tls&obfs-host=&udp=1（内核只支持 v1-v3）
     private fun parseSnell(link: String): Pair<String, String>? {
         val uri = Uri.parse(link)
         val host = uri.host ?: return null
@@ -731,7 +691,7 @@ object NodeLink {
             appendLine("    port: $port")
             appendLine("    psk: ${q(psk)}")
             if (version != null) appendLine("    version: $version")
-            // v1/v2 内核不支持 UDP
+
             if ((version == null || version >= 3) && uri.getQueryParameter("udp") != "0")
                 appendLine("    udp: true")
             val obfs = uri.getQueryParameter("obfs")
@@ -745,7 +705,6 @@ object NodeLink {
         }
     }
 
-    // anytls://password@host:port?sni=&insecure=1&alpn=&fp=
     private fun parseAnyTls(link: String): Pair<String, String>? {
         val uri = Uri.parse(link)
         val host = uri.host ?: return null
@@ -773,8 +732,6 @@ object NodeLink {
         }
     }
 
-    // mieru://user:pass@host:port?transport=TCP&multiplexing=MULTIPLEXING_LOW
-    // 端口也可以是范围 host:2012-2022
     private fun parseMieru(link: String): Pair<String, String>? {
         val uri = Uri.parse(link)
         val host = uri.host ?: return null
@@ -782,7 +739,7 @@ object NodeLink {
         val userInfo = userInfoOf(uri) ?: return null
         val idx = userInfo.indexOf(':')
         if (idx < 0) return null
-        // Uri 解析不了端口范围，从 authority 里取
+
         val authority = link.substringAfter("://").substringBefore('/').substringBefore('?')
             .substringBefore('#').substringAfterLast('@')
         val portPart = authority.substringAfterLast(':', "")
@@ -806,7 +763,6 @@ object NodeLink {
         }
     }
 
-    // ssh://user:pass@host:port
     private fun parseSsh(link: String): Pair<String, String>? {
         val uri = Uri.parse(link)
         val host = uri.host ?: return null
@@ -829,7 +785,6 @@ object NodeLink {
         }
     }
 
-    // http(s)://user:pass@host:port（https 为 TLS 代理）
     private fun parseHttp(link: String): Pair<String, String>? {
         val uri = Uri.parse(link)
         val host = uri.host ?: return null
@@ -865,7 +820,6 @@ object NodeLink {
         }
     }
 
-    // ssr://base64(host:port:protocol:method:obfs:base64(password)/?remarks=base64&obfsparam=base64&protoparam=base64)
     private fun parseSsr(link: String): Pair<String, String>? {
         val plain = decodeBase64Deep(link.substring(6)) { it.substringBefore("/?").split(':').size >= 6 } ?: return null
         val main = plain.substringBefore("/?")

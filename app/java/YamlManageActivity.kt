@@ -19,11 +19,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/**
- * 配置 YAML 管理页共用骨架（节点管理 / 策略组与 Provider 管理）：
- * 加载当前配置、字段表单弹窗、删除确认、pending+commit 内核校验保存。
- * 子类只负责条目解析、字段定义与校验规则。
- */
 abstract class YamlManageActivity : BaseActivity<NodeManageDesign>() {
     protected var profile: Profile? = null
     protected var yaml: String = ""
@@ -32,10 +27,6 @@ abstract class YamlManageActivity : BaseActivity<NodeManageDesign>() {
 
     protected abstract suspend fun reload(design: NodeManageDesign)
 
-    /**
-     * 加载当前选中配置的 config.yaml 到 [yaml]，返回该配置；
-     * 没有选中配置时提示并返回 null。
-     */
     protected suspend fun loadActiveYaml(design: NodeManageDesign): Profile? {
         val active = withProfile { queryActive() }
         profile = active
@@ -51,7 +42,6 @@ abstract class YamlManageActivity : BaseActivity<NodeManageDesign>() {
         return active
     }
 
-    /** 正在保存或非文件配置时提示并返回 false（订阅配置不能直接改）。 */
     protected fun ensureEditable(design: NodeManageDesign, message: String): Boolean {
         if (saving) return false
         if (profile?.type != Profile.Type.File) {
@@ -72,10 +62,6 @@ abstract class YamlManageActivity : BaseActivity<NodeManageDesign>() {
         val multiline: Boolean,
     )
 
-    /**
-     * 全字段编辑表单弹窗：带 * 必填、选填留空不写入、多行字段等宽字体。
-     * onSubmit 收到全部字段值，返回 true 时关闭弹窗（校验不过返回 false 留在弹窗）。
-     */
     protected fun showEditForm(
         title: String,
         hint: String,
@@ -141,7 +127,6 @@ abstract class YamlManageActivity : BaseActivity<NodeManageDesign>() {
             .show()
     }
 
-    /** 写 pending 后 commit 内核校验，校验不过丢弃 pending，原配置不变。 */
     protected fun save(
         design: NodeManageDesign,
         newYaml: String,

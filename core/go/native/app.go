@@ -1,6 +1,5 @@
 package main
 
-//#include "bridge.h"
 import "C"
 
 import (
@@ -25,7 +24,6 @@ func openRemoteContent(url string) (int, error) {
 	log.Debugln("Open remote url: %s", url)
 
 	defer C.free(unsafe.Pointer(e))
-	// u 由 bridge.c 的 open_content 释放
 
 	fd := C.open_content(u, e, 1024)
 

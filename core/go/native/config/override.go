@@ -20,8 +20,6 @@ const defaultOverride = `{}`
 
 var sessionOverride = defaultOverride
 
-// 两个槽共用一把锁：persist 的读/写/删与 session 的读写都串行，
-// 避免写一半被读到、或删与写互相覆盖。
 var overrideMu sync.Mutex
 
 func overridePersistPath() string {
@@ -61,7 +59,6 @@ func WriteOverride(slot OverrideSlot, content string) {
 	}
 }
 
-// 先写同目录临时文件再 rename 覆盖：崩溃/断电/写满不会毁掉旧 override。
 func writeOverridePersist(content string) error {
 	path := overridePersistPath()
 	dir := P.Dir(path)
@@ -77,8 +74,6 @@ func writeOverridePersist(content string) error {
 
 	tmpName := tmp.Name()
 
-	// 失败统一清理：未关先关、再删临时文件，顺序与原逐处清理一致；
-	// 成功 rename 后置 done，defer 不再动已生效的文件。
 	closed := false
 	done := false
 
@@ -95,7 +90,6 @@ func writeOverridePersist(content string) error {
 		return err
 	}
 
-	// CreateTemp 默认 0600，这里再明确一次，override 可能含 secret
 	if err := tmp.Chmod(0600); err != nil {
 		return err
 	}

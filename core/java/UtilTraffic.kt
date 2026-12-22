@@ -45,4 +45,3 @@ private fun scaleTraffic(value: Long): Long {
         else -> throw IllegalArgumentException("invalid value type")
     }
 }
-

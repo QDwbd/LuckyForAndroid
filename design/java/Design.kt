@@ -52,8 +52,7 @@ abstract class Design<R>(val context: Context) :
     }
 
     companion object {
-        // 同一 Activity 里多个 Design（主界面+策略+设置 Tab）共用一个监听，
-        // 逐个 set 会互相顶掉，只有最后一个能拿到状态栏高度
+
         private val surfaces =
             java.util.WeakHashMap<AppCompatActivity, MutableList<java.lang.ref.WeakReference<Surface>>>()
 

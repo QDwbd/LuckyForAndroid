@@ -17,7 +17,7 @@ import kotlinx.coroutines.selects.SelectClause1
 import kotlinx.coroutines.withContext
 
 abstract class Module<E>(val service: Service) {
-    // 关键模块异常时走正常停止路径，而不是让服务带病运行或崩进程
+
     open val critical: Boolean = false
 
     private val generation = StatusProvider.generation
@@ -73,7 +73,6 @@ abstract class Module<E>(val service: Service) {
         } catch (e: Exception) {
             Log.e("$moduleName failed: ${e.message}", e)
 
-            // 只处理本代的失败，旧 runtime 收尾时的异常不能停掉新一代
             if (critical && generation == StatusProvider.generation)
                 StopRequests.requestStop(e.message)
         } finally {

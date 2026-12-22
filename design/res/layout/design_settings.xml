@@ -20,7 +20,6 @@
         android:paddingStart="@{self.surface.insets.start}"
         android:paddingEnd="@{self.surface.insets.end}">
 
-        <!-- 设置固定标题，滑动不动 -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -50,7 +49,6 @@
                 android:paddingTop="@{embedded ? 18f : (float) self.surface.insets.top + @dimen/toolbar_height}"
                 android:paddingBottom="@{self.surface.insets.bottom + 288}">
 
-                <!-- 渐变 Hero -->
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

@@ -33,7 +33,6 @@ class ProfileReceiver : BroadcastReceiver() {
                     val service = Intent(Intents.ACTION_PROFILE_SCHEDULE_UPDATES)
                         .setComponent(ProfileWorker::class.componentName)
 
-                    // 后台启动 FGS 可能被系统拒绝，降级为记日志，不能崩进程
                     runCatching { context.startForegroundServiceCompat(service) }
                         .onFailure { Log.w("Start profile worker: $it", it) }
                 }
@@ -99,8 +98,6 @@ class ProfileReceiver : BroadcastReceiver() {
                 .resolve("config.yaml")
                 .lastModified()
 
-            // config.yaml 缺失（lastModified 返回 0）时按 interval 从现在排，
-            // 否则更新失败一次自动更新链就永久断掉
             val interval = if (last <= 0)
                 imported.interval
             else

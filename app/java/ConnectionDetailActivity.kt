@@ -11,10 +11,6 @@ import kotlinx.coroutines.selects.select
 import kotlinx.serialization.builtins.ListSerializer
 import java.util.concurrent.TimeUnit
 
-/**
- * 连接详情：每秒 queryConnections 按 id 找，
- * 找不到显示已关闭并保留最后一次数据（打开时带列表页快照兜底）。
- */
 class ConnectionDetailActivity : BaseActivity<ConnectionDetailDesign>() {
 
     private val connectionId: String

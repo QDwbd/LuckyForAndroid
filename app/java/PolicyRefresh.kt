@@ -10,10 +10,6 @@ import lucky.design.R
 import lucky.util.withLucky
 import kotlinx.coroutines.CancellationException
 
-/**
- * 策略组列表刷新：MainActivity 的策略 Tab 与 PolicyActivity 共用。
- * luckyRunning 每次调用时现读（与原两处直接读 BaseActivity.luckyRunning 一致）。
- */
 internal suspend fun refreshPolicyGroups(
     context: Context,
     design: PolicyGroupsDesign,
@@ -32,7 +28,7 @@ internal suspend fun refreshPolicyGroups(
 
         val mode = withLucky { queryTunnelState().mode }
         if (mode == TunnelState.Mode.Direct) {
-            // 直连不选节点；模式切换入口在右上角菜单里保留
+
             design.setEmpty(context.getString(R.string.policy_direct_tips), false)
             return
         }

@@ -8,19 +8,12 @@ import lucky.util.withLucky
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.selects.select
 
-/**
- * 策略第一层：策略组卡片列表。
- * 点卡片进 ProxyActivity（第二层，该组选节点）。
- * 底栏“策略”和工具页“代理模式”入口都进这里。
- */
 class PolicyActivity : BaseActivity<PolicyGroupsDesign>() {
     override suspend fun main() {
         val design = PolicyGroupsDesign(this, null)
 
         setContentDesign(design)
 
-        // 首次数据靠 onStart 发来的 ActivityStart 触发 refresh，
-        // 从第二层返回时同样靠它刷新副标题（当前节点）
         while (isActive) {
             select<Unit> {
                 events.onReceive {

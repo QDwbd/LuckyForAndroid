@@ -1,18 +1,7 @@
 package lucky
 
-/**
- * ConfigYaml 与 NodeYaml 共用的 YAML 纯文本工具。
- * 两处原实现有细微语义差异（flow 条目判定、双引号转义），
- * 通过参数保留各自行为，不擅自统一。
- * sectionRange/entryStarts 两处语义不同（段头 flow 写法、条目缩进判定），
- * 仍留在各自文件里。
- */
 internal object YamlText {
-    /**
-     * 条目顶层字段值（按顺序），嵌套块去缩进成多行文本。
-     * flowEntry 判定首行是否为 flow 写法条目（整条目 {k: v}）；
-     * unescapeDoubleQuoted 为 true 时双引号值做 \" 与 \\ 反转义。
-     */
+
     fun entryValues(
         entry: String,
         flowEntry: (String) -> Boolean,
@@ -76,11 +65,6 @@ internal object YamlText {
         return result
     }
 
-    /**
-     * 表单值拼条目文本，空值字段不写入。
-     * mapSection=true 时第一行是 "名字:"，name 字段本身不写入；
-     * blockKeys 是按嵌套块写入的字段；rawValue 判定值是否原样写入（不加引号）。
-     */
     fun buildEntry(
         values: List<Pair<String, String>>,
         mapSection: Boolean,
@@ -116,7 +100,6 @@ internal object YamlText {
         return lines.joinToString("\n")
     }
 
-    /** flow 列表内容按顶层逗号拆分，引号里的逗号不拆（单引号内 '' 是转义）。 */
     fun splitFlow(content: String): List<String> {
         val tokens = mutableListOf<String>()
         val current = StringBuilder()

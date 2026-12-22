@@ -26,7 +26,7 @@ class TileService : TileService() {
 
     @Suppress("DEPRECATION")
     override fun onClick() {
-        // 以实时状态为准，不信可能过期的 tile.state
+
         val name = StatusClient(this).currentProfile()
 
         luckyRunning = name != null
@@ -38,7 +38,6 @@ class TileService : TileService() {
             return
         }
 
-        // 启动（含无配置提示、VPN 授权承接）统一走透明 Activity
         val startIntent = TileStartActivity::class.intent
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
@@ -90,7 +89,7 @@ class TileService : TileService() {
             try {
                 unregisterReceiver(receiver)
             } catch (e: IllegalArgumentException) {
-                // 未注册/已被系统注销时忽略
+
             }
         }
     }

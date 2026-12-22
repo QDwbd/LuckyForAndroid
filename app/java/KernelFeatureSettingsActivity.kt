@@ -19,7 +19,6 @@ import java.io.File
 import java.io.FileOutputStream
 import lucky.design.R
 
-
 class KernelFeatureSettingsActivity : BaseActivity<KernelFeatureSettingsDesign>() {
     override suspend fun main() {
         val configuration = withLucky { queryOverride(Mihomo.OverrideSlot.Persist) }

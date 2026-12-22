@@ -25,7 +25,7 @@ class ProxyMenu(
     private val menu = PopupMenu(context, menuView)
 
     fun show() {
-        // 自动组（url-test/fallback/load-balance）才显示恢复自动选择
+
         menu.menu.findItem(RESET_AUTO_ID)?.isVisible = isAutoGroup()
         menu.show()
     }

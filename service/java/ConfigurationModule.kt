@@ -62,7 +62,6 @@ class ConfigurationModule(service: Service) : Module<ConfigurationModule.LoadExc
                 val active = ImportedDao().queryByUUID(current)
                     ?: throw NullPointerException("No profile selected")
 
-                // 持 profileLock 加载：与配置原子替换互斥，不会读到替换一半的目录
                 ProfileProcessor.profileLock.withLock {
                     ProfileProcessor.recoverImported(service, active.uuid)
 
@@ -77,7 +76,6 @@ class ConfigurationModule(service: Service) : Module<ConfigurationModule.LoadExc
 
                 StatusProvider.currentProfile = active.name
 
-                // Started 只由 owner 加载成功后发，广播与真实状态一致
                 service.sendLuckyStarted()
                 service.sendProfileLoaded(current)
 

@@ -8,7 +8,7 @@
 #include "jni_helper.h"
 #include "trace.h"
 
-#include <version.h> // 添加当前编译core版本号变量（生成在构建目录，见 CMakeLists.txt）
+#include <version.h>
 
 JNIEXPORT void JNICALL
 Java_lucky_core_bridge_Bridge_nativeInit(JNIEnv *env, jobject thiz,
@@ -18,7 +18,7 @@ Java_lucky_core_bridge_Bridge_nativeInit(JNIEnv *env, jobject thiz,
 
     scoped_string _home = get_string(home);
     scoped_string _version_name = get_string(version_name);
-    // make_String 是字符串字面量，不能 free
+
     const char *_git_version = make_String(GIT_VERSION);
 
     coreInit(_home, _version_name, _git_version, sdk_version);
@@ -144,7 +144,6 @@ Java_lucky_core_bridge_Bridge_nativeStartTun(JNIEnv *env, jobject thiz,
     scoped_string _dns = get_string(dns);
     jobject _interface = new_global(cb);
 
-    // Go 侧失败时 remote.close() 已 release_object(_interface)，这里不能再删
     return (jboolean) (startTun(fd, _stack, _gateway, _portal, _dns, _interface) == 0);
 }
 
@@ -516,7 +515,7 @@ static int call_logcat_interface_received_impl(void *callback, const char *paylo
 
     ATTACH_JNI();
     if (env == NULL) {
-        // 返回 1 让 Go 侧退订并释放 callback，避免反复失败空转
+
         return 1;
     }
 
@@ -529,7 +528,6 @@ static int call_logcat_interface_received_impl(void *callback, const char *paylo
         return 1;
     }
 
-    // Kotlin 返回 false（channel 已关闭）时返回 1，Go 侧退订并释放 callback
     return received ? 0 : 1;
 }
 
@@ -580,7 +578,7 @@ static void release_jni_object_impl(void *obj) {
 
     ATTACH_JNI();
     if (env == NULL) {
-        // 删不掉 global ref 只能泄漏这一个，比 abort 强
+
         return;
     }
 
@@ -596,8 +594,6 @@ JNI_OnLoad(JavaVM *vm, void *reserved) {
     if (vm == NULL || (*vm)->GetEnv(vm, (void **) &env, JNI_VERSION_1_6) != JNI_OK || env == NULL)
         return JNI_ERR;
 
-    // 任一类/方法找不到就让加载失败（UnsatisfiedLinkError），
-    // 不要带着 NULL 继续，之后 GetMethodID(NULL) 或回调时直接崩
     if (!initialize_jni(vm, env)) {
         (*env)->ExceptionClear(env);
         return JNI_ERR;
@@ -678,8 +674,7 @@ JNI_OnLoad(JavaVM *vm, void *reserved) {
 JNIEXPORT jstring JNICALL
 Java_lucky_core_bridge_Bridge_nativeCoreVersion(JNIEnv *env, jobject thiz) {
     TRACE_METHOD();
-    
-    // make_String 是字符串字面量，不能 free；new_string 会拷贝内容
+
     const char *version = make_String(GIT_VERSION);
 
     return new_string(version);

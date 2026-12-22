@@ -68,13 +68,12 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
         val store = ServiceStore(self)
 
         val device = with(Builder()) {
-            // Interface address
+
             addAddress(TUN_GATEWAY, TUN_SUBNET_PREFIX)
             if (store.allowIpv6) {
                 addAddress(TUN_GATEWAY6, TUN_SUBNET_PREFIX6)
             }
 
-            // Route
             if (store.bypassPrivateNetwork) {
                 resources.getStringArray(R.array.bypass_private_route).map(::parseCIDR).forEach {
                     addRoute(it.ip, it.prefix)
@@ -85,7 +84,6 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
                     }
                 }
 
-                // Route of virtual DNS
                 addRoute(TUN_DNS, 32)
                 if (store.allowIpv6) {
                     addRoute(TUN_DNS6, 128)
@@ -97,7 +95,6 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
                 }
             }
 
-            // Access Control
             when (store.accessControlMode) {
                 AccessControlMode.AcceptAll -> Unit
                 AccessControlMode.AcceptSelected -> {
@@ -112,22 +109,17 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
                 }
             }
 
-            // Blocking
             setBlocking(false)
 
-            // Mtu
             setMtu(TUN_MTU)
 
-            // Session Name
             setSession("Lucky")
 
-            // Virtual Dns Server
             addDnsServer(TUN_DNS)
             if (store.allowIpv6) {
                 addDnsServer(TUN_DNS6)
             }
 
-            // Open MainActivity
             setConfigureIntent(
                 PendingIntent.getActivity(
                     self,
@@ -137,12 +129,10 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
                 )
             )
 
-            // Metered
             if (Build.VERSION.SDK_INT >= 29) {
                 setMetered(false)
             }
 
-            // System Proxy
             if (Build.VERSION.SDK_INT >= 29 && store.systemProxy) {
                 listenHttp()?.let {
                     setHttpProxy(

@@ -8,15 +8,9 @@
     <color name="color_dark_surface">#FF202020</color>
     <color name="color_error">#FFB00020</color>
 
-    <!-- 霓虹 / 科技感配色 -->
-
-    <!-- Hero 状态卡渐变 -->
-
-    <!-- 玻璃卡片（亮/暗主题各自覆盖） -->
     <color name="glass_border_light">#26000000</color>
     <color name="glass_border_dark">#3DFFFFFF</color>
 
-    <!-- 液态玻璃底栏：半透明，让底下内容透出来 -->
     <color name="glass_card_light">#99FFFFFF</color>
     <color name="glass_card_dark">#80282830</color>
     <color name="glass_nav_light">#8CFFFFFF</color>
@@ -24,7 +18,6 @@
     <color name="glass_nav_stroke_light">#B3FFFFFF</color>
     <color name="glass_nav_stroke_dark">#59FFFFFF</color>
 
-    <!-- Egern 式仪表盘 -->
     <color name="dashboard_green">#34C759</color>
     <color name="dashboard_blue">#0A84FF</color>
 </resources>

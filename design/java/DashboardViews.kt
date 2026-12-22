@@ -14,10 +14,6 @@ import lucky.design.util.resolveThemedColor
 
 private fun Context.dp(value: Float): Float = value * resources.displayMetrics.density
 
-/**
- * 上下行速度曲线：绿=上行，蓝=下行，带浅色填充和虚线网格。
- * 左上角绘制峰值文本（由外部格式化后传入）。
- */
 class TrafficChartView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -78,7 +74,6 @@ class TrafficChartView @JvmOverloads constructor(
         val topPad = context.dp(18f)
         val chartH = h - topPad
 
-        // 虚线网格：顶线 + 中线 + 底线
         for (fraction in floatArrayOf(0f, 0.5f, 1f)) {
             val y = topPad + chartH * fraction
             canvas.drawLine(0f, y, w, y, gridPaint)
@@ -122,10 +117,6 @@ class TrafficChartView @JvmOverloads constructor(
     }
 }
 
-/**
- * 横向分布条：按占比分段着色，整体圆角。segments 为 (占比 0..1, 颜色)。
- * 占比之和不足 1 时剩余部分显示轨道色。
- */
 class DistributionBarView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -174,9 +165,6 @@ class DistributionBarView @JvmOverloads constructor(
     }
 }
 
-/**
- * 紫色圆环：占比弧 + 浅色轨道，中间文字由外部 TextView 叠加。
- */
 class RingView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,

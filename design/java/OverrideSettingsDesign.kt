@@ -197,7 +197,6 @@ class OverrideSettingsDesign(
                 placeholder = R.string.dont_modify,
             )
 
-            // 以下行标题暂无 strings 资源，直接写死中文（title 参数传占位资源后在 configure 里覆盖）
             selectableList(
                 value = configuration::inboundTfo,
                 values = booleanValues,
@@ -482,7 +481,7 @@ class OverrideSettingsDesign(
                 valuesText = booleanValuesText,
                 title = R.string.dont_modify,
             ) {
-                // 内核要求：开启时 proxy-server-nameserver 不能为空（覆写或配置里要有），否则加载报错
+
                 title = "respect-rules（开启需同时填 proxy-server-nameserver）"
                 dnsDependencies.add(this)
             }
@@ -559,10 +558,6 @@ class OverrideSettingsDesign(
         requests.trySend(Request.ResetOverride)
     }
 }
-
-// 以下 adapter 供覆写页与内核特性页共用。校验不通过一律返回 null（不修改），
-// 避免坏值写入覆写导致整份 override 被内核拒绝或加载报错；
-// 输入框的「重置」按钮本来就是 null，语义一致。
 
 internal class NullableIntTextAdapter(
     private val range: IntRange,
@@ -677,7 +672,7 @@ private fun isValidIpv6(address: String): Boolean {
     }
     if (groups.size > 8)
         return false
-    // 没有 :: 时必须正好 8 组；有 :: 时少于 8 组
+
     if (halves.size == 1 && groups.size != 8)
         return false
 

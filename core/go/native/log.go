@@ -1,6 +1,5 @@
 package main
 
-//#include "bridge.h"
 import "C"
 
 import (
@@ -42,10 +41,6 @@ func init() {
 	}()
 }
 
-// 日志页同时只有一个订阅者。新订阅顶掉旧的，Kotlin 取消时也可调
-// unsubscribeLogcat 显式退订；否则旧 goroutine 要等下一条合格日志
-// 送达失败才释放，没日志时就一直泄漏（订阅、goroutine、global ref）。
-// 不用定时探活：探活消息会进 UI 日志列表，凭空多出空行。
 var logcatMu sync.Mutex
 var logcatDone chan struct{}
 

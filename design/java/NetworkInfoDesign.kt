@@ -40,7 +40,6 @@ class NetworkInfoDesign(context: Context) : ToolPageDesign<NetworkInfoDesign.Req
         }
     }
 
-    /** ssid 为 null 时整行隐藏（无权限或非 Wi-Fi 时降级）。 */
     fun setLocalInfo(
         type: String,
         ssidText: String?,
@@ -72,7 +71,7 @@ class NetworkInfoDesign(context: Context) : ToolPageDesign<NetworkInfoDesign.Req
     }
 
     private fun setRow(value: TextView, text: String?) {
-        // 标签在值的前一个兄弟节点，一起显隐
+
         val label = column.getChildAt(column.indexOfChild(value) - 1)
         if (text.isNullOrEmpty()) {
             label.visibility = View.GONE

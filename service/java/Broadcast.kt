@@ -6,7 +6,6 @@ import lucky.common.constants.Intents
 import lucky.common.constants.Permissions
 import java.util.*
 
-// 异常信息里可能带完整订阅 URL（含 token），进通知/广播/logcat 前先脱敏
 fun String?.sanitizeUrls(): String? =
     this?.replace(Regex("""(https?|content)://[^\s"']+"""), "$1://***")
 

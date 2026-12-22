@@ -8,7 +8,6 @@ import lucky.design.util.dp
 import lucky.design.util.rippleDrawable
 import lucky.design.util.secondaryTextColor
 
-/** 工具页「节点管理」：列出当前配置全部节点，点节点编辑/删除。 */
 class NodeManageDesign(
     context: Context,
     title: String? = null,
@@ -21,7 +20,6 @@ class NodeManageDesign(
     init {
         sectionTitle(title ?: context.getString(R.string.tool_node_manage))
     }
-
 
     private val message = bodyText()
     private val list = LinearLayout(context).apply {

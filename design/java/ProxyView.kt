@@ -71,7 +71,6 @@ class ProxyView(
         paint.color = state.background
         paint.style = Paint.Style.FILL
 
-        // draw background
         canvas.apply {
             if (state.config.proxyLine==1) {
                 drawRect(0f, 0f, width, height, paint)
@@ -118,7 +117,6 @@ class ProxyView(
 
         paint.textSize = state.config.textSize
 
-        // measure delay text bounds
         val delayCount = paint.breakText(
             state.delayText,
             false,
@@ -139,7 +137,6 @@ class ProxyView(
                 )
             .coerceAtLeast(0f)
 
-        // measure title text bounds
         val titleCount = paint.breakText(
             state.title,
             false,
@@ -147,7 +144,6 @@ class ProxyView(
             null,
         )
 
-        // measure subtitle text bounds
         val subtitleCount = paint.breakText(
             state.subtitle,
             false,
@@ -155,7 +151,6 @@ class ProxyView(
             null,
         )
 
-        // text draw measure
         val textOffset = (paint.descent() + paint.ascent()) / 2
 
         paint.reset()
@@ -164,7 +159,6 @@ class ProxyView(
         paint.isAntiAlias = true
         paint.color = state.controls
 
-        // draw delay
         canvas.apply {
             val x = width - state.config.layoutPadding - state.config.contentPadding - delayWidth
             val y = height / 2f - textOffset
@@ -172,7 +166,6 @@ class ProxyView(
             drawText(state.delayText, 0, delayCount, x, y, paint)
         }
 
-        // draw title
         canvas.apply {
             val x = state.config.layoutPadding + state.config.contentPadding
             val y = state.config.layoutPadding +
@@ -181,7 +174,6 @@ class ProxyView(
             drawText(state.title, 0, titleCount, x, y, paint)
         }
 
-        // draw subtitle
         canvas.apply {
             val x = state.config.layoutPadding + state.config.contentPadding
             val y = state.config.layoutPadding +

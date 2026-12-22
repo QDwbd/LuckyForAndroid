@@ -82,7 +82,7 @@ class NetworkInfoActivity : BaseActivity<NetworkInfoDesign>() {
         val none = getString(R.string.tool_none)
 
         if (Build.VERSION.SDK_INT < 23) {
-            // API 23 以下拿不到 LinkProperties，只显示连接类型
+
             @Suppress("DEPRECATION")
             val info = (getSystemService(Context.CONNECTIVITY_SERVICE)
                 as? ConnectivityManager)?.activeNetworkInfo
@@ -103,7 +103,6 @@ class NetworkInfoActivity : BaseActivity<NetworkInfoDesign>() {
             return
         }
 
-        // 服务运行时 activeNetwork 是 VPN 本身，优先找底层真实网络
         val network = manager.allNetworks.firstOrNull { candidate ->
             val caps = manager.getNetworkCapabilities(candidate)
             caps != null &&
@@ -155,7 +154,6 @@ class NetworkInfoActivity : BaseActivity<NetworkInfoDesign>() {
         )
     }
 
-    /** 无定位/Wi-Fi 权限时系统返回 unknown，此时隐藏，不申请新权限。 */
     private fun wifiSsid(): String? {
         val ssid = runCatching {
             @Suppress("DEPRECATION")
@@ -172,7 +170,7 @@ class NetworkInfoActivity : BaseActivity<NetworkInfoDesign>() {
     private data class ExitIp(val ip: String, val country: String?, val asn: String?)
 
     private fun fetchExitIp(): ExitIp? {
-        // 先 ipapi（带国家/ASN），失败再退 ipify（只有 IP）
+
         fetchJson("https://ipapi.co/json/")?.let { json ->
             val ip = json.optString("ip")
             if (ip.isNotEmpty()) {

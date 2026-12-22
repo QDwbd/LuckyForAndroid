@@ -15,14 +15,9 @@ import lucky.design.R
 import java.util.Locale
 import kotlin.coroutines.resume
 
-/** 各 Design 共用的小工具，原先在多个 Design 里逐字重复，合并于此。 */
-
 fun Design<*>.dp(value: Int): Int =
     (value * context.resources.displayMetrics.density).toInt()
 
-// textColorPrimary/Secondary 在主题里是 ColorStateList 资源，
-// 直接 resolveThemedColor 拿到的是资源 id 不是颜色，文字会变透明看不见；
-// 必须经 getColorStateList 取默认色
 fun Design<*>.themedTextColor(attr: Int): Int {
     val resId = context.resolveThemedResourceId(attr)
     if (resId != 0) {
@@ -50,7 +45,6 @@ fun Design<*>.rippleDrawable(borderless: Boolean = false): Drawable? {
     }
 }
 
-/** 策略名哈希选色，DIRECT/REJECT 固定色。 */
 fun policyColor(name: String): Int {
     return when (name.uppercase(Locale.ROOT)) {
         "DIRECT" -> 0xFF2196F3.toInt()
@@ -60,16 +54,16 @@ fun policyColor(name: String): Int {
 }
 
 private val POLICY_PALETTE = intArrayOf(
-    0xFF4CAF50.toInt(), // green
-    0xFFFF9800.toInt(), // orange
-    0xFFE040FB.toInt(), // magenta
-    0xFFF44336.toInt(), // red
-    0xFF00BCD4.toInt(), // cyan
-    0xFF3F51B5.toInt(), // indigo
-    0xFF009688.toInt(), // teal
-    0xFFFF5722.toInt(), // deep orange
-    0xFF9C27B0.toInt(), // purple
-    0xFF8BC34A.toInt()  // light green
+    0xFF4CAF50.toInt(),
+    0xFFFF9800.toInt(),
+    0xFFE040FB.toInt(),
+    0xFFF44336.toInt(),
+    0xFF00BCD4.toInt(),
+    0xFF3F51B5.toInt(),
+    0xFF009688.toInt(),
+    0xFFFF5722.toInt(),
+    0xFF9C27B0.toInt(),
+    0xFF8BC34A.toInt()
 )
 
 suspend fun Design<*>.showModeSwitchTips() {
@@ -78,7 +72,6 @@ suspend fun Design<*>.showModeSwitchTips() {
     }
 }
 
-/** 重置覆盖设置确认框，确认返回 true，取消/关闭/协程取消返回 false。 */
 suspend fun Design<*>.requestResetConfirm(): Boolean {
     return suspendCancellableCoroutine { ctx ->
         val dialog = MaterialAlertDialogBuilder(context)
@@ -99,10 +92,6 @@ suspend fun Design<*>.requestResetConfirm(): Boolean {
     }
 }
 
-/**
- * 模式菜单项点击：是模式项时以所选 Mode 回调（dont_modify 为 null）并返回 true，
- * 不是模式项返回 false。点击翻转 isChecked 由调用方处理，两处行为不同不在此合并。
- */
 inline fun handleModeMenuItem(
     itemId: Int,
     block: (TunnelState.Mode?) -> Unit
@@ -120,7 +109,6 @@ inline fun handleModeMenuItem(
     return true
 }
 
-/** 按 Mode 勾选模式菜单四项，Script/Unknown 时全不勾。 */
 fun Menu.checkModeItem(mode: TunnelState.Mode?) {
     findItem(R.id.dont_modify).isChecked = mode == null
     findItem(R.id.direct_mode).isChecked = mode == TunnelState.Mode.Direct

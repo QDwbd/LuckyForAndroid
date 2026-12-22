@@ -25,7 +25,6 @@ object Mihomo {
         encodeDefaults = false
     }
 
-    // 枚举出现未知值时用模型默认值（如 Unknown）兜底，不整表崩
     private val CoerceJson = Json {
         ignoreUnknownKeys = true
         coerceInputValues = true
@@ -95,7 +94,7 @@ object Mihomo {
             }
 
             override fun querySocketUid(protocol: Int, source: String, target: String): Int {
-                // 地址解析失败（如 IPv6 zone）返回 -1，不能把异常抛进 native 回调
+
                 return runCatching {
                     querySocketUid(
                         protocol,
@@ -223,7 +222,6 @@ object Mihomo {
         }
     }
 
-    /** 单节点测速，返回毫秒，失败 -1。阻塞调用，放 IO 线程。 */
     fun delayTest(name: String, url: String = "", timeoutMs: Int = 5000): Int {
         return Bridge.nativeDelayTest(name, url, timeoutMs)
     }
@@ -249,7 +247,6 @@ object Mihomo {
                 raw
             )
 
-            // 模型里没有的顶层字段原样保存，写回时合并回去，不被设置页保存丢掉
             val known = ConfigurationOverride.serializer().descriptor.let { descriptor ->
                 (0 until descriptor.elementsCount).map { descriptor.getElementName(it) }.toSet()
             }
@@ -261,8 +258,7 @@ object Mihomo {
 
             decoded
         } catch (e: Exception) {
-            // 解码失败绝不能返回空配置让设置页回写覆盖原 override；
-            // 打标记，patchOverride 见到标记拒绝写入，原内容保持不动
+
             Log.w("Decode override failed, keep original: ${e.javaClass.simpleName}")
 
             ConfigurationOverride(decodeFailed = true)
@@ -308,7 +304,7 @@ object Mihomo {
         return Channel<LogMessage>(32).apply {
             logcatChannel = this
             invokeOnClose {
-                // 只有仍是当前订阅时才退订，避免旧订阅关闭误关新订阅
+
                 if (logcatChannel === this) {
                     logcatChannel = null
                     Bridge.nativeUnsubscribeLogcat()
@@ -316,12 +312,11 @@ object Mihomo {
             }
             Bridge.nativeSubscribeLogcat(object : LogcatInterface {
                 override fun received(jsonPayload: String): Boolean {
-                    // 一条坏消息只跳过这一条，不能断掉整个订阅
+
                     val message = runCatching {
                         CoerceJson.decodeFromString(LogMessage.serializer(), jsonPayload)
                     }.getOrNull() ?: return true
 
-                    // buffer 满只是丢一条，不算取消；channel 已关闭才返回 false 让 Go 退订
                     return !trySend(message).isClosed
                 }
             })

@@ -56,7 +56,6 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         object OpenGroupManage : Request()
         object OpenProviderManage : Request()
 
-        /** mode: all/active/policy/rule/host；filter 为过滤值；rule 时 filterPolicy 可选 */
         data class OpenConnections(
             val mode: String,
             val filter: String,
@@ -89,11 +88,9 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
     override val root: View
         get() = binding.root
 
-    // 速度曲线历史（最近 60 秒）
     private val uploadHistory = ArrayDeque<Long>()
     private val downloadHistory = ArrayDeque<Long>()
 
-    // 动态列表的签名缓存：名字集合不变时只更新数值，避免每秒重建闪烁
     private var legendSignature: List<String> = emptyList()
     private var ruleSignature: List<Pair<String, String>> = emptyList()
     private var hostSignature: List<String> = emptyList()
@@ -176,7 +173,6 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
             } else emptyList()
         )
 
-        // 图例只显示圆点+名称（流量总量在分布条右下），名称集合不变时不重建
         val signature = policies.map { it.name }
         if (signature == legendSignature) return
         legendSignature = signature
@@ -214,7 +210,7 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
             val label = TextView(context).apply {
                 text = policy.name
                 textSize = 13f
-                // 名称完整显示：不设 maxLines/ellipsize，流式布局按全宽测量
+
                 setPadding(dp(6), 0, 0, 0)
                 setTextColor(primaryTextColor())
             }
@@ -384,10 +380,8 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         return column
     }
 
-    /** 代理模式选择结果，mode 为 null 表示「不修改」（跟随配置）。 */
     data class ModeChoice(val mode: TunnelState.Mode?)
 
-    /** 弹出模式选择（规则/全局/直连/不修改），取消返回 null。 */
     suspend fun showModePicker(current: TunnelState.Mode?): ModeChoice? {
         val modes = listOf(
             TunnelState.Mode.Rule,
@@ -446,7 +440,6 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         binding.self = this
         binding.selectedTab = 0
 
-        // 自写底栏：四页都是本页 Tab，底栏常驻，不再跳新页面
         binding.bottomNavigationCard.clipToOutline = true
         binding.navAnalysis.setOnClickListener { selectTab(0) }
         binding.navPolicy.setOnClickListener { selectTab(1) }
@@ -478,7 +471,6 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         updateBottomNav()
     }
 
-    /** 切 Tab 时通知 MainActivity（如切到策略页刷新策略组）。 */
     var onTabSelected: ((Int) -> Unit)? = null
 
     val currentTab: Int
@@ -487,8 +479,7 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
     fun selectTab(tab: Int) {
         binding.selectedTab = tab
         updateBottomNav()
-        // 切页立即刷新玻璃背景，不带上一页的颜色：
-        // 先把绑定/布局刷完，等新页画出来再采样，避免采到上一页
+
         lastScrollSignature = Int.MIN_VALUE
         lastBackdropAt = 0
         binding.executePendingBindings()
@@ -496,7 +487,6 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         onTabSelected?.invoke(tab)
     }
 
-    /** 把策略/设置两页的根 View 嵌入底栏上方的 Tab 容器。 */
     fun attachTabContent(policyRoot: View, settingsRoot: View) {
         binding.policyTabContainer.addView(
             policyRoot,
@@ -534,7 +524,6 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
 
     private var pillPlaced = false
 
-    // 选中胶囊滑到目标格：滑动中横向拉伸，像液态玻璃水滴，不要高光
     private fun moveNavPill(tab: Int) {
         val cell = listOf(
             binding.navAnalysis, binding.navPolicy, binding.navTools, binding.navSettings
@@ -571,7 +560,6 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         }
     }
 
-    // 底栏玻璃背景：定期把栏后内容缩小采样塞进模糊层，透出下面内容的颜色
     private var backdropBitmap: Bitmap? = null
     private var backdropAttached = false
     private var lastBackdropAt = 0L
@@ -599,7 +587,7 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
                 backdropAttached = true
                 val now = frameTimeNanos / 1_000_000
                 if (root.isShown && root.hasWindowFocus()) {
-                    // 滑动中每帧跟随，静止时每秒刷新一次（仪表盘数值变化）
+
                     val signature = scrollSignature()
                     if (signature != lastScrollSignature || now - lastBackdropAt >= 1000) {
                         lastScrollSignature = signature
@@ -639,7 +627,7 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
                 -(navLoc[0] - rootLoc[0]).toFloat(),
                 -(navLoc[1] - rootLoc[1]).toFloat()
             )
-            // 只画底栏那一条区域，省掉整页绘制，滑动不卡
+
             canvas.clipRect(
                 (navLoc[0] - rootLoc[0]).toFloat(),
                 (navLoc[1] - rootLoc[1]).toFloat(),
@@ -666,7 +654,7 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
             }
             binding.glassBackdrop.visibility = View.VISIBLE
         } catch (e: Exception) {
-            // 采样失败就只用染色层，不影响使用
+
             binding.glassBackdrop.visibility = View.GONE
         }
     }
@@ -703,7 +691,6 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
             return trimDecimal(mb / 1024.0, 2) + " GB/s"
         }
 
-        /** 命中数：>=10000 显示中文缩写，如 1万、1.2万 */
         fun formatCount(count: Long): String {
             if (count < 10000) return count.toString()
             if (count < 100000000) return trimDecimal(count / 10000.0, 1) + "万"

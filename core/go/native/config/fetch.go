@@ -67,8 +67,7 @@ func fetch(url *U.URL, file string) error {
 		reader, err = app.OpenContent(url.String())
 
 		if err == nil {
-			// content:// 没有 ctx 可传，给底层文件设读截止时间，避免卡住永久阻塞；
-			// 不支持 deadline 的文件（如普通文件）会返回错误，忽略即可。
+
 			if f, ok := reader.(interface{ SetReadDeadline(time.Time) error }); ok {
 				if deadline, ok := ctx.Deadline(); ok {
 					_ = f.SetReadDeadline(deadline)
@@ -91,7 +90,6 @@ func fetch(url *U.URL, file string) error {
 		return err
 	}
 
-	// 先写同目录临时文件，全部成功再改名覆盖，失败不毁旧文件。
 	tmp, err := os.CreateTemp(dir, ".tmp-*")
 	if err != nil {
 		return err
@@ -99,8 +97,6 @@ func fetch(url *U.URL, file string) error {
 
 	tmpName := tmp.Name()
 
-	// 订阅/provider 正常都在几 MB 内；设上限防坏链接/重定向到大文件
-	// 把存储写满。多读 1 字节用来判断是否超限。
 	const maxFetchSize = 64 << 20
 	var written int64
 	written, err = io.Copy(tmp, io.LimitReader(reader, maxFetchSize+1))
@@ -156,9 +152,6 @@ func FetchAndValid(
 		return err
 	}
 
-	// proxy-provider 下载失败要报错：否则校验照样通过、更新显示成功
-	// 却没有节点。rule-provider 失败仍只警告（规则缺失不至于没节点，
-	// 且 Parse 阶段对缺失规则文件自有处理）。
 	var providerErr error
 
 	forEachProviders(rawCfg, func(index int, total int, name string, provider map[string]any, prefix string) {

@@ -72,7 +72,6 @@ fun Context.resolveThemedResourceId(@AttrRes resId: Int): Int {
     }.resourceId
 }
 
-/** 主题色预设 overlay：Default 只换 accent（colorSecondary），primary 保持现状。 */
 fun themeOverlayRes(color: ThemeColor, night: Boolean): Int = when (color) {
     ThemeColor.Default -> if (night) R.style.ThemeOverlayDefaultDark else R.style.ThemeOverlayDefaultLight
     ThemeColor.Purple -> if (night) R.style.ThemeOverlayPurpleDark else R.style.ThemeOverlayPurpleLight
@@ -87,7 +86,6 @@ fun Context.applyThemeColorOverlay(night: Boolean) {
     theme.applyStyle(themeOverlayRes(UiStore(this).themeColor, night), true)
 }
 
-/** 弹窗用：overlay 打到 dialog 自己的 theme 上，预设读自 context。 */
 fun android.content.res.Resources.Theme.applyThemeColorOverlay(context: Context, night: Boolean) {
     applyStyle(themeOverlayRes(UiStore(context).themeColor, night), true)
 }

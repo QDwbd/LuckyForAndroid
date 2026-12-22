@@ -8,10 +8,6 @@ import android.media.ExifInterface
 import android.os.Build
 import java.io.File
 
-/**
- * 用户自定义背景图（JPG/PNG），存在应用内部存储，全部页面共用一张。
- * 解码时采样到长边约 1600px，避免大图吃内存；JPG 按 EXIF 方向摆正。
- */
 object BackgroundImage {
     private const val FILE_NAME = "custom_background.img"
     private const val MAX_DIMENSION = 1600
@@ -32,7 +28,6 @@ object BackgroundImage {
         cachedStamp = ""
     }
 
-    /** 换图后调用，丢弃旧缓存，下次 load 重新解码。 */
     fun invalidate() {
         cachedBitmap = null
         cachedStamp = ""

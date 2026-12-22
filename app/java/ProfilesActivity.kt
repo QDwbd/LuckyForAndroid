@@ -43,7 +43,7 @@ class ProfilesActivity : BaseActivity<ProfilesDesign>() {
                                 val profiles = withProfile { queryAll() }
                                 profiles.forEach { p ->
                                     if (!p.imported) return@forEach
-                                    // 按当初的选择更新，不再询问
+
                                     if (p.type != Profile.Type.File)
                                         withProfile { update(p.uuid) }
                                     else if (subscriptionSource(p.uuid) != null)
@@ -57,7 +57,7 @@ class ProfilesActivity : BaseActivity<ProfilesDesign>() {
                         }
                         is ProfilesDesign.Request.Update -> {
                             val profile = it.profile
-                            // 按当初的选择更新，不再询问
+
                             if (profile.type != Profile.Type.File) {
                                 withProfile { update(profile.uuid) }
                             } else if (subscriptionSource(profile.uuid) != null) {

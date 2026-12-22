@@ -2,7 +2,6 @@ package tunnel
 
 import "github.com/metacubex/mihomo/tunnel/statistic"
 
-// CloseAllConnections 关闭全部活跃连接，返回关闭条数。
 func CloseAllConnections() int {
 	count := 0
 

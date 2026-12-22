@@ -21,7 +21,6 @@ class RestartReceiver : BroadcastReceiver() {
                 if (!StatusProvider.shouldStartLuckyOnBoot)
                     return
 
-                // 返回非空说明 VPN 授权已被回收、服务没起来，不能静默失败
                 if (context.startLuckyService() != null)
                     notifyVpnRevoked(context)
             }
@@ -58,7 +57,7 @@ class RestartReceiver : BroadcastReceiver() {
 
             manager.notify(NOTIFICATION_ID, notification)
         } catch (e: Exception) {
-            // 通知权限未授予等情况下不崩开机流程
+
         }
     }
 

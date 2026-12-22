@@ -5,7 +5,6 @@ import lucky.design.NodeManageDesign
 import lucky.design.R
 import lucky.service.model.Profile
 
-/** 工具页「节点管理」：编辑/删除当前配置的单个节点，改名/删除同步策略组引用。 */
 class NodeManageActivity : YamlManageActivity() {
     private var nodes: List<NodeYaml.Node> = emptyList()
 
@@ -51,11 +50,6 @@ class NodeManageActivity : YamlManageActivity() {
             .show()
     }
 
-    /**
-     * 编辑节点：按协议显示全部字段表单（对照 mihomo 内核字段）。
-     * 带 * 必填，没填保存时提示缺哪个；选填留空不写入。
-     * 嵌套字段（ws-opts 等）是多行 YAML 文本。
-     */
     private fun editNode(design: NodeManageDesign, node: NodeYaml.Node) {
         showEditForm(
             title = "编辑节点",

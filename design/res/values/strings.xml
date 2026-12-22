@@ -2,10 +2,8 @@
 
     <string name="tap_to_start">点击开始</string>
 
-    <!-- 底部导航 / 状态页标签 -->
     <string name="tab_settings">设置</string>
 
-    <!-- Egern 式仪表盘 -->
     <string name="tab_analysis">首页</string>
     <string name="tab_policy">策略</string>
     <string name="tab_tools">工具</string>
@@ -34,7 +32,6 @@
     <string name="global_mode">全局</string>
     <string name="proxy_empty_tips">无分组</string>
 
-    <!-- 策略组列表（第一层） -->
     <string name="policy_type_selector">手动选择</string>
     <string name="policy_type_urltest">自动选择</string>
     <string name="policy_type_fallback">故障转移</string>
@@ -357,7 +354,6 @@
     <string name="hide_app_icon_title">隐藏应用图标</string>
     <string name="hide_app_icon_desc">*#*#1023#*#*</string>
 
-    <!-- 工具页子页面 -->
     <string name="tool_network_info">网络信息</string>
     <string name="tool_kernel_status">内核状态</string>
     <string name="tool_close_all_connections">关闭全部连接</string>
@@ -396,14 +392,11 @@
     <string name="network_country">国家/地区</string>
     <string name="network_asn">ASN / 运营商</string>
 
-
-
     <string name="kernel_version">内核版本</string>
     <string name="kernel_mode">运行模式</string>
     <string name="kernel_memory">内存占用</string>
     <string name="kernel_connections">活跃连接</string>
     <string name="kernel_not_running">服务未运行</string>
-
 
     <string name="theme_color">theme color</string>
     <string name="theme_default">theme default</string>

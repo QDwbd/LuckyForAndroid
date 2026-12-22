@@ -161,9 +161,6 @@ data class ConfigurationOverride(
     @SerialName("disable-keep-alive")
     var disableKeepAlive: Boolean? = null,
 
-    // 以下两个不是 override 的真实字段，由 Mihomo.queryOverride/patchOverride 处理，
-    // 写回时会被剥掉：decodeFailed 表示原内容解码失败、禁止回写覆盖；
-    // preservedJson 保存模型里没有的顶层字段，写回时原样合并回去
     @SerialName("lucky-decode-failed")
     var decodeFailed: Boolean = false,
 

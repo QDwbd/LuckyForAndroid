@@ -44,7 +44,6 @@ class ProxyDesign(
 
     private var config = ProxyViewConfig(context, uiStore.proxyLine)
 
-    /** 当前组是否手动选择组（Selector）；自动组菜单里显示「恢复自动选择」。 */
     var selectableGroup: Boolean = true
 
     private val menu: ProxyMenu by lazy {
@@ -94,7 +93,6 @@ class ProxyDesign(
 
         binding.activityBarLayout.applyFrom(context)
 
-        // 第二层节点页标题显示组名，不用 Activity 的“代理”标签
         if (title != null) {
             binding.root.findViewById<android.widget.TextView>(
                 R.id.activity_bar_title_view
@@ -109,7 +107,6 @@ class ProxyDesign(
             context.resolveThemedColor(com.google.android.material.R.attr.colorOnPrimary)
         )
 
-        // 单组（第二层）不留页签栏
         if (groupNames.size <= 1) {
             binding.tabLayoutView.visibility = View.GONE
             binding.elevationView.visibility = View.GONE

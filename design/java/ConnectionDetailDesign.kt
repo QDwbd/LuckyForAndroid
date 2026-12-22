@@ -9,11 +9,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/**
- * 连接详情页：Activity 每秒喂一次最新数据；
- * 连接消失时传 closed=true，保留最后数据只改状态。
- * IP 归属地：core 没有本地查询方法，不显示（不联网查）。
- */
 class ConnectionDetailDesign(context: Context) :
     ToolPageDesign<ConnectionDetailDesign.Request>(context) {
 
@@ -63,7 +58,6 @@ class ConnectionDetailDesign(context: Context) :
         closeButton.visibility = View.GONE
     }
 
-    /** 主线程调用。closed=true 表示已查不到这条连接（或已关闭）。 */
     fun setConnection(info: ConnectionInfo, closed: Boolean) {
         val active = info.active && !closed
         status.text = if (active) "活跃" else "已关闭"
@@ -104,7 +98,6 @@ class ConnectionDetailDesign(context: Context) :
         closeButton.visibility = if (active) View.VISIBLE else View.GONE
     }
 
-    /** 打开时就查不到且没有快照数据。 */
     fun setNotFound() {
         status.text = "已关闭（未找到此连接）"
         closeButton.visibility = View.GONE

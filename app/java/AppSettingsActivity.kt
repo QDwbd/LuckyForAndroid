@@ -62,7 +62,6 @@ class AppSettingsActivity : BaseActivity<AppSettingsDesign>(), Behavior {
         }
     }
 
-    /** 选 JPG/PNG 背景图，复制进内部存储后重建全部页面生效。 */
     private suspend fun pickBackground(design: AppSettingsDesign) {
         val uri = startActivityForResult(
             ActivityResultContracts.OpenDocument(),
@@ -77,7 +76,6 @@ class AppSettingsActivity : BaseActivity<AppSettingsDesign>(), Behavior {
                     temp.outputStream().use { output -> input.copyTo(output) }
                 } ?: return@withContext false
 
-                // 先验能解码再换入，坏图不覆盖旧背景
                 val bounds = android.graphics.BitmapFactory.Options()
                     .apply { inJustDecodeBounds = true }
                 android.graphics.BitmapFactory.decodeFile(temp.absolutePath, bounds)

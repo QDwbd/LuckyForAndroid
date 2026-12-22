@@ -69,7 +69,7 @@ class TunModule(private val vpn: VpnService) : Module<Unit>(vpn) {
                 querySocketUid = this::queryUid
             )
         } catch (e: Exception) {
-            // startTun 失败时 fd 所有权还在我们手里，不关会泄漏并黑洞流量
+
             runCatching { ParcelFileDescriptor.adoptFd(device.fd).close() }
 
             throw e

@@ -134,8 +134,7 @@ class LuckyManager(private val context: Context) : ILuckyManager,
                                 observer.newItem(c.receive())
                             }
                         } catch (e: CancellationException) {
-                            // intended behavior
-                            // ignore
+
                         } catch (e: Exception) {
                             Log.w("UI crashed", e)
                         } finally {

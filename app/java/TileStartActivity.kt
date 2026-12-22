@@ -13,16 +13,12 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
-/**
- * Quick Settings Tile 的透明启动页：承接 VPN 授权结果，授权通过后真正启动服务。
- * Tile 本身拿不到授权结果，所以点击启动统一走这里。
- */
 class TileStartActivity : Activity(), CoroutineScope by MainScope() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         if (savedInstanceState != null) {
-            // 授权弹窗期间被系统回收重建时不再重复发起，避免叠弹窗
+
             finish()
             return
         }

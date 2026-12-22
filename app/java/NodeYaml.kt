@@ -1,9 +1,5 @@
 package lucky
 
-/**
- * 当前配置 proxies 段的单节点解析/编辑/删除（纯文本行操作，不动其它段）。
- * 改名/删除同步 proxy-groups 里的引用；保存前由内核校验，校验不过不落盘。
- */
 object NodeYaml {
     data class Node(
         val name: String,
@@ -32,16 +28,10 @@ object NodeYaml {
         }.filter { it.name.isNotEmpty() }
     }
 
-    /** 节点完整 YAML 条目文本（全部字段，编辑页直接改这个，不丢字段）。 */
     fun entryText(yaml: String, node: Node): String =
         yaml.lines().subList(node.start, node.end)
             .joinToString("\n").trimEnd()
 
-    /**
-     * 用编辑后的完整 YAML 条目替换节点，改名时同步策略组引用。
-     * 返回新配置文本和新节点名；条目不是恰好一个完整节点（name/type 必填）
-     * 时返回 null。缩进自动对齐到原条目，整体去缩进粘贴也能识别。
-     */
     fun replaceEntry(yaml: String, node: Node, text: String): Pair<String, String>? {
         val raw = text.replace("\r\n", "\n").lines()
             .map { line ->
@@ -56,7 +46,7 @@ object NodeYaml {
         val first = raw.first()
         val firstTrimmed = first.trimStart()
         if (!firstTrimmed.startsWith("- ") && firstTrimmed != "-") return null
-        // 顶格的段头（如 rules:）不是节点内容，拒绝，避免把整段配置吞进来
+
         if (raw.any { Regex("""^[^\s#-][^:]*:""").containsMatchIn(it) }) return null
         val minIndent = raw.filter { it.isNotBlank() }
             .minOf { it.takeWhile { c -> c == ' ' }.length }
@@ -76,8 +66,6 @@ object NodeYaml {
         return ensureTrailingNewline(yaml, result) to newNode.name
     }
 
-
-    /** 编辑表单字段：value 为空表示未填，选填留空保存时不写入。 */
     data class EditField(
         val key: String,
         val value: String,
@@ -85,8 +73,6 @@ object NodeYaml {
         val multiline: Boolean
     )
 
-    // 各协议字段按 mihomo 内核 adapter/outbound 的 Option 结构体核对，
-    // 末尾统一加 BasicOption 通用字段和 smux；条目里多出的未知字段也会带上。
     private val basicFields = listOf(
         "tfo", "mptcp", "interface-name", "routing-mark", "ip-version", "dialer-proxy"
     )
@@ -146,8 +132,6 @@ object NodeYaml {
         "reject" to emptyList()
     )
 
-    // 必填项按 Option 结构体无 omitempty 的字段加内核构造校验核对；
-    // 二选一类（port/ports 等）在 missingRequired 里单独判断。
     private val requiredFields = mapOf(
         "ss" to listOf("server", "port", "password", "cipher"),
         "ssr" to listOf("server", "port", "password", "cipher", "obfs", "protocol"),
@@ -188,7 +172,6 @@ object NodeYaml {
         "initial-connection-receive-window", "max-connection-receive-window"
     )
 
-    /** 节点编辑表单：该协议全部字段加条目里已有的未知字段，值预填。 */
     fun editFields(yaml: String, node: Node): List<EditField> {
         val present = entryValues(entryText(yaml, node))
         val type = present["type"] ?: node.type
@@ -214,7 +197,6 @@ object NodeYaml {
         }
     }
 
-    /** 必填没填的字段名列表，空表示齐全。选填留空不算缺。 */
     fun missingRequired(type: String, values: Map<String, String>): List<String> {
         fun filled(key: String) = !values[key].isNullOrBlank()
         val missing = mutableListOf<String>()
@@ -252,7 +234,6 @@ object NodeYaml {
         return missing
     }
 
-    /** 表单值拼回节点条目文本，空值字段不写入。 */
     fun buildEntry(values: List<Pair<String, String>>): String =
         YamlText.buildEntry(values, mapSection = false, blockFields) { key, value ->
             (key in rawFields ||
@@ -262,14 +243,12 @@ object NodeYaml {
                     value.matches(Regex("""-?\d+(\.\d+)?""")))
         }
 
-    /** 条目顶层字段值（按顺序），嵌套块去缩进成多行文本。 */
     private fun entryValues(entry: String): Map<String, String> = YamlText.entryValues(
         entry,
         flowEntry = { it.contains("{") },
         unescapeDoubleQuoted = false,
     )
 
-    /** 删除单个节点，并移除策略组里的引用，返回新配置文本。 */
     fun delete(yaml: String, node: Node): String {
         val lines = yaml.lines().toMutableList()
         lines.subList(node.start, node.end).clear()
@@ -277,14 +256,9 @@ object NodeYaml {
         return ensureTrailingNewline(yaml, result)
     }
 
-    /** 节点条目文本（proxies 段内容）里的节点名，按顺序。 */
     fun entryNames(entries: String): List<String> =
         parse("proxies:\n" + entries.trimEnd() + "\n").map { it.name }
 
-    /**
-     * 条目重名改名：与已有名字或条目内部重名时加 -2/-3 后缀。
-     * 返回改名后的条目文本和最终节点名；条目里没有节点返回 null。
-     */
     fun dedupeEntries(
         entries: String,
         existing: Set<String>
@@ -312,11 +286,6 @@ object NodeYaml {
         return lines.drop(1).joinToString("\n").trimEnd() to names
     }
 
-    /**
-     * 把新节点条目合并进配置 proxies（重名自动改名），并把新节点名同步进
-     * 每个策略组的 proxies 引用。返回新配置文本和最终节点名；
-     * proxies 是非空 flow 写法等合并不了的情况返回 null。
-     */
     fun addNodes(yaml: String, entries: String): Pair<String, List<String>>? {
         val existing = parse(yaml).map { it.name }.toSet()
         val (deduped, names) = dedupeEntries(entries, existing) ?: return null
@@ -334,7 +303,7 @@ object NodeYaml {
             }
             section == null && lines.any { it.startsWith("proxies:") } -> return null
             section == null -> {
-                // 没有 proxies 段：在 proxy-groups 前新建，没有就加到末尾
+
                 val groupsIndex = lines.indexOfFirst { it.trimEnd() == "proxy-groups:" }
                 val insertAt = if (groupsIndex >= 0) groupsIndex else lines.size
                 val block = listOf("proxies:") + shiftIndent(entryLines, 2 - baseIndent)
@@ -357,24 +326,22 @@ object NodeYaml {
     private fun shiftIndent(lines: List<String>, delta: Int): List<String> =
         YamlText.shiftIndent(lines, delta)
 
-    /** 新节点名同步进每个策略组：flow 列表追加、块列表追加、没有 proxies 的组新建一行。 */
     private fun addToGroups(yaml: String, names: List<String>): String {
         val lines = yaml.lines().toMutableList()
         val section = sectionRange(lines, "proxy-groups:") ?: return yaml
         if (!Regex("""^proxy-groups:\s*(#.*)?$""").matches(lines[section.first].trim()))
             return yaml
         val starts = entryStarts(lines, section)
-        // 从后往前改，前面组的行号不受影响
+
         for (index in starts.indices.reversed()) {
             val start = starts[index]
             val end = starts.getOrNull(index + 1) ?: (section.last + 1)
             val group = lines.subList(start, end)
             val groupText = group.joinToString("\n")
-            // include-all 组自动包含全部节点，不用加
+
             if (Regex("""include-all(-proxies)?\s*:\s*true""").containsMatchIn(groupText))
                 continue
 
-            // flow 写法 proxies: [a, b]（含整组 flow 写法一行）
             val flow = Regex("""(proxies\s*:\s*\[)([^\]]*)(\])""")
             val flowIndex = group.indexOfFirst { flow.containsMatchIn(it) }
             if (flowIndex >= 0) {
@@ -393,7 +360,6 @@ object NodeYaml {
                 continue
             }
 
-            // 块列表写法 proxies: 后跟 - 名字
             val proxiesIndex = group.indexOfFirst {
                 Regex("""^\s*proxies\s*:\s*$""").matches(it)
             }
@@ -426,7 +392,6 @@ object NodeYaml {
                 continue
             }
 
-            // 组里没有 proxies（如只用 use 订阅提供者）：补一行
             val firstLine = lines[start]
             if (firstLine.contains("{") && firstLine.trimEnd().endsWith("}")) {
                 val close = firstLine.lastIndexOf('}')
@@ -447,14 +412,12 @@ object NodeYaml {
         return lines.joinToString("\n")
     }
 
-    /** flow 列表内容按顶层逗号拆分，引号里的逗号不拆。 */
     private fun splitFlow(content: String): List<String> =
         YamlText.splitFlow(content)
 
     private fun ensureTrailingNewline(original: String, result: String): String =
         YamlText.ensureTrailingNewline(original, result)
 
-    /** 顶层段（如 proxies:）的行范围，含段头行。 */
     private fun sectionRange(lines: List<String>, header: String): IntRange? {
         val start = lines.indexOfFirst {
             val trimmed = it.trimEnd()
@@ -472,7 +435,6 @@ object NodeYaml {
         return start..end
     }
 
-    /** proxies 段内每个条目的起始行（最小缩进的 "- " 行）。 */
     private fun entryStarts(lines: List<String>, section: IntRange): List<Int> {
         val candidates = (section.first + 1..section.last).filter {
             Regex("""^(\s*)-\s""").containsMatchIn(lines[it]) ||
@@ -501,7 +463,6 @@ object NodeYaml {
         return pattern.find(entry)?.groupValues?.get(1)?.let { unquote(it) }
     }
 
-    /** 设置字段：有则替换值，没有且非空则插入，空值则删掉该字段。 */
     private fun setField(entry: String, key: String, value: String, quote: Boolean): String {
         val rendered = if (quote) q(value) else value
         if (isFlow(entry)) {
@@ -539,7 +500,6 @@ object NodeYaml {
         return lines.joinToString("\n")
     }
 
-    /** 改名同步：proxy-groups 段内块列表项与 flow 列表里的旧名换新名。 */
     private fun renameInGroups(yaml: String, old: String, new: String): String {
         val lines = yaml.lines().toMutableList()
         val section = sectionRange(lines, "proxy-groups:") ?: return yaml
@@ -549,7 +509,6 @@ object NodeYaml {
         return lines.joinToString("\n")
     }
 
-    /** 删除同步：proxy-groups 段内移除对该节点的引用。 */
     private fun removeFromGroups(yaml: String, name: String): String {
         val lines = yaml.lines().toMutableList()
         val section = sectionRange(lines, "proxy-groups:") ?: return yaml
@@ -566,11 +525,6 @@ object NodeYaml {
         return lines.joinToString("\n")
     }
 
-    /**
-     * 处理策略组里一行引用：块列表项 "- 名字" 或 flow "proxies: [a, b]"。
-     * transform 返回替换文本，null 表示删掉该引用；整行无引用返回 null，
-     * 块列表项被删时返回空串。
-     */
     private fun mapGroupLine(line: String, name: String, transform: () -> String?): String? {
         val item = Regex("""^(\s*-\s*)('(?:[^']|'')*'|"[^"]*"|\S.*?)\s*$""").find(line)
         val token = item?.groupValues?.get(2)

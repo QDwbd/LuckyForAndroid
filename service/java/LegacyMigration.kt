@@ -20,7 +20,7 @@ import java.io.File
 private val migrationStarted = AtomicBoolean(false)
 
 internal suspend fun migrationFromLegacy(context: Context) {
-    // 只跑一次，并与配置增删改串行，避免与用户操作竞态
+
     if (!migrationStarted.compareAndSet(false, true))
         return
 
@@ -87,16 +87,16 @@ private suspend fun migrationFromLegacy234(
 
         do {
             val newType = when (cursor.getInt(type)) {
-                1 -> { // TYPE_FILE
+                1 -> {
                     Profile.Type.File
                 }
-                2 -> { // TYPE_URL
+                2 -> {
                     Profile.Type.Url
                 }
-                3 -> { // TYPE_EXTERNAL
+                3 -> {
                     Profile.Type.External
                 }
-                else -> { // unknown
+                else -> {
                     continue
                 }
             }

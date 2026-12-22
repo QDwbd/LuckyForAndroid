@@ -16,10 +16,6 @@ import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
-/**
- * 策略第二层：单个策略组的选节点页（EXTRA_GROUP 指定组名，标题即组名）。
- * 无 extra 时回第一层 PolicyActivity。
- */
 class ProxyActivity : BaseActivity<ProxyDesign>() {
     companion object {
         const val EXTRA_GROUP = "group"
@@ -38,8 +34,6 @@ class ProxyActivity : BaseActivity<ProxyDesign>() {
 
         val mode = withLucky { queryOverride(Mihomo.OverrideSlot.Session).mode }
 
-        // 全部组名只用来给嵌套组节点提供“当前节点”副标题（links），
-        // 页面本身只有目标组一页、无页签栏
         var names = withLucky { queryProxyGroupNames(false) }
         if (groupName !in names)
             names = names + groupName
@@ -74,7 +68,7 @@ class ProxyActivity : BaseActivity<ProxyDesign>() {
                             }
 
                             if (groupName !in newNames) {
-                                // 配置换了且该组已不存在，退回第一层列表
+
                                 finish()
                             } else {
                                 design.requests.trySend(
@@ -90,7 +84,6 @@ class ProxyActivity : BaseActivity<ProxyDesign>() {
                         ProxyDesign.Request.ReloadAll -> {
                             design.requests.trySend(ProxyDesign.Request.Reload(0))
 
-                            // 刷新嵌套组的当前节点副标题
                             names.indices.forEach { idx ->
                                 if (idx == targetIndex)
                                     return@forEach
@@ -119,7 +112,7 @@ class ProxyActivity : BaseActivity<ProxyDesign>() {
                                         queryProxyGroup(groupName, uiStore.proxySort)
                                     }
                                 }
-                                // 已有更新的 Reload（或 Select）发出，旧结果不覆盖新结果
+
                                 if (generation != reloadGeneration)
                                     return@launch
 
@@ -140,7 +133,7 @@ class ProxyActivity : BaseActivity<ProxyDesign>() {
                                 patchSelector(groupName, it.name)
                             }
                             states[targetIndex].now = it.name
-                            // A9：切节点后关闭该策略组的旧连接（开关默认关）
+
                             if (switched && uiStore.closeConnectionsOnSwitch) {
                                 launch {
                                     runCatching {
@@ -201,7 +194,6 @@ class ProxyActivity : BaseActivity<ProxyDesign>() {
         }
     }
 
-    /** 长按节点：单节点测速 / 节点详情。 */
     private fun showNodeMenu(design: ProxyDesign, name: String) {
         AlertDialog.Builder(this)
             .setTitle(name)

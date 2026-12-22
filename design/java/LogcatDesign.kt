@@ -40,7 +40,6 @@ class LogcatDesign(
         }
     }
 
-    // 全量日志 + 当前过滤条件；patchMessages 传全量，内部过滤后喂 adapter
     private var allMessages: List<LogMessage> = emptyList()
     private var keyword: String = ""
     private var level: LogMessage.Level? = null
@@ -49,7 +48,6 @@ class LogcatDesign(
     private val filtering: Boolean
         get() = keyword.isNotEmpty() || level != null
 
-    /** 当前过滤结果（分享/导出用）。 */
     fun filteredMessages(): List<LogMessage> {
         val kw = keyword.trim()
         return allMessages.filter { msg ->
@@ -58,7 +56,6 @@ class LogcatDesign(
         }
     }
 
-    /** 布局里算过滤栏高度用（dp 转 px）。 */
     fun dpPx(value: Int): Int = dp(value)
 
     suspend fun patchMessages(messages: List<LogMessage>) {
@@ -73,7 +70,6 @@ class LogcatDesign(
         adapter.messages = filtered
         adapter.notifyDataSetChanged()
 
-        // 搜索/过滤时暂停自动滚底，避免看着看着被拽走
         if (scrollToEnd && streaming && !filtering &&
             filtered.isNotEmpty() && binding.recyclerList.isTop
         ) {

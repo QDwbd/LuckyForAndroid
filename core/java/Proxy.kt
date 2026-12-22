@@ -38,7 +38,6 @@ data class Proxy(
         Mieru(false),
         AnyTLS(false),
 
-
         Relay(true),
         Selector(true),
         Fallback(true),

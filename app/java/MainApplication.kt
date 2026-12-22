@@ -12,7 +12,6 @@ import lucky.util.luckyDir
 import java.io.File
 import java.io.FileOutputStream
 
-
 @Suppress("unused")
 class MainApplication : Application() {
     override fun attachBaseContext(base: Context?) {
@@ -54,8 +53,6 @@ class MainApplication : Application() {
         if (file.exists() && file.length() > 0)
             return
 
-        // 主进程与 :background 进程可能同时解压：各写各的临时文件，
-        // 写完再改名，避免互相写坏或留下空/截断的目标文件
         val tmp = File(luckyDir, "$name.${Process.myPid()}.tmp")
 
         try {

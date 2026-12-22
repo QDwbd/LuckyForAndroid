@@ -48,7 +48,6 @@
                 android:orientation="vertical"
                 android:visibility="@{selectedTab == 0 || selectedTab == 2 ? View.VISIBLE : View.GONE}">
 
-                <!-- 首页固定顶栏：标题与启动/停止齐平，滑动不动 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -78,7 +77,6 @@
                         app:cornerRadius="24dp" />
                 </LinearLayout>
 
-                <!-- 工具固定标题，滑动不动 -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -106,14 +104,12 @@
                     android:paddingTop="6dp"
                     android:paddingBottom="96dp">
 
-                    <!-- ===================== 首页 Tab ===================== -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:visibility="@{selectedTab == 0 ? View.VISIBLE : View.GONE}">
 
-                        <!-- 全部连接 / 活跃连接 -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -196,7 +192,6 @@
                             </com.google.android.material.card.MaterialCardView>
                         </LinearLayout>
 
-                        <!-- 网络 -->
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -324,7 +319,6 @@
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
 
-                        <!-- 策略 -->
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -382,7 +376,6 @@
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
 
-                        <!-- 规则 -->
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -415,7 +408,6 @@
                             android:textColor="?android:attr/textColorSecondary"
                             android:textSize="13sp" />
 
-                        <!-- 主机名 -->
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -458,14 +450,12 @@
                         </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
 
-                    <!-- ===================== 工具 Tab ===================== -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:visibility="@{selectedTab == 2 ? View.VISIBLE : View.GONE}">
 
-                    <!-- 渐变 Hero：当前配置 -->
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -513,7 +503,6 @@
                         </LinearLayout>
                     </FrameLayout>
 
-                    <!-- 快捷卡：代理模式 / 提供者 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -1335,7 +1324,6 @@
             </ScrollView>
             </LinearLayout>
 
-            <!-- 策略 Tab：PolicyGroupsDesign 嵌入，底栏常驻 -->
             <FrameLayout
                 android:id="@+id/policy_tab_container"
                 android:layout_width="match_parent"
@@ -1343,7 +1331,6 @@
                 android:paddingTop="@{self.surface.insets.top}"
                 android:visibility="@{selectedTab == 1 ? View.VISIBLE : View.GONE}" />
 
-            <!-- 设置 Tab：SettingsDesign 嵌入，底栏常驻 -->
             <FrameLayout
                 android:id="@+id/settings_tab_container"
                 android:layout_width="match_parent"
@@ -1353,7 +1340,6 @@
 
         </LinearLayout>
 
-        <!-- 底部液态玻璃悬浮栏：浮在内容上，栏外区域透明、不遮挡不拦截主页内容 -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/bottom_navigation_card"
             android:layout_width="match_parent"
@@ -1374,7 +1360,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp">
 
-                <!-- 玻璃背景模糊层：栏后内容缩小采样+模糊，像 Egern 透出颜色 -->
                 <ImageView
                     android:id="@+id/glass_backdrop"
                     android:layout_width="match_parent"
@@ -1382,20 +1367,17 @@
                     android:scaleType="fitXY"
                     android:visibility="gone" />
 
-                <!-- 玻璃染色层 -->
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:background="?attr/colorGlassNav" />
 
-                <!-- 选中胶囊：点击时像液态玻璃水滴一样滑过去并拉伸 -->
                 <View
                     android:id="@+id/nav_pill"
                     android:layout_width="0dp"
                     android:layout_height="38dp"
                     android:layout_marginTop="9dp" />
 
-            <!-- 自写底栏：BottomNavigationView 在真机上图标/文字测量异常，不再用它 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
@@ -1525,7 +1507,6 @@
             </FrameLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- 右下 + 新建配置 -->
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

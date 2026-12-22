@@ -41,7 +41,7 @@ class ProvidersActivity : BaseActivity<ProvidersDesign>() {
                     when (it) {
                         is ProvidersDesign.Request.Update -> {
                             if (!updating.add(it.index)) {
-                                // 同一 provider 更新中，连点丢弃
+
                             } else launch {
                                 try {
                                     withLucky {

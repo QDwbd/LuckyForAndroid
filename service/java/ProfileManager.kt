@@ -27,7 +27,7 @@ class ProfileManager(private val context: Context) : IProfileManager,
 
     init {
         launch {
-            Database.database //.init
+            Database.database
 
             ProfileReceiver.rescheduleAll(context)
         }
@@ -59,7 +59,7 @@ class ProfileManager(private val context: Context) : IProfileManager,
                 resolve("providers").mkdir()
             }
         } catch (e: Exception) {
-            // 建目录失败不留孤儿 pending 行
+
             PendingDao().remove(uuid)
             context.pendingDir.resolve(uuid.toString()).deleteRecursively()
 
@@ -79,7 +79,7 @@ class ProfileManager(private val context: Context) : IProfileManager,
             uuid = newUUID,
             name = imported.name,
             type = Profile.Type.File,
-            // clone 出的是 File 配置，清掉源和间隔，避免被自动下载覆盖
+
             source = "",
             interval = 0,
             upload = imported.upload,

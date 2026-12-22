@@ -37,11 +37,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
 
-/**
- * 策略第一层：策略组卡片列表（Egern 式）。
- * 点卡片发 OpenGroup，由 PolicyActivity 打开第二层节点页。
- * 顶部菜单只有模式切换（与 ProxyMenu 的 PatchMode 逻辑一致）。
- */
 class PolicyGroupsDesign(
     context: Context,
     overrideMode: TunnelState.Mode?,
@@ -78,12 +73,11 @@ class PolicyGroupsDesign(
             val container = binding.policyContainer
             container.removeAllViews()
             items.forEach { container.addView(createCard(it)) }
-            // 从第二层返回刷新时保持滚动位置
+
             binding.policyScroll.post { binding.policyScroll.scrollTo(0, scrollY) }
         }
     }
 
-    /** 空状态：直连提示 / 服务未运行 / 无策略组。showImport 时显示“去导入配置”按钮。 */
     suspend fun setEmpty(text: String, showImport: Boolean) {
         withContext(Dispatchers.Main) {
             binding.policyContainer.removeAllViews()
@@ -178,7 +172,6 @@ class PolicyGroupsDesign(
         return card
     }
 
-    /** 左侧图标：有 icon URL 加载图片，失败/无图标用组名首字母彩色圆角块占位。 */
     private fun createIcon(item: Item): View {
         val size = dp(44)
         val frame = FrameLayout(context).apply {
@@ -242,7 +235,7 @@ class PolicyGroupsDesign(
             }
             IconCache.put(url, bitmap)
             withContext(Dispatchers.Main) {
-                // 列表已刷新重建时旧 view 不再挂载，tag 对不上就丢弃
+
                 if (image.tag == url) {
                     image.setImageBitmap(bitmap)
                     image.visibility = View.VISIBLE
@@ -274,7 +267,6 @@ class PolicyGroupsDesign(
                 out.toByteArray()
             }
 
-            // 先量尺寸再采样解码，避免大图吃内存；SVG 等解不出返回 null 走占位
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0)
@@ -305,14 +297,13 @@ class PolicyGroupsDesign(
         binding.self = this
         binding.embedded = embedded
         binding.activityBarLayout.applyFrom(context)
-        // 大标题在下方单独显示，顶栏不重复
+
         binding.root.findViewById<TextView>(R.id.activity_bar_title_view)?.text = ""
 
         menu.menuInflater.inflate(R.menu.menu_policy, menu.menu)
         menu.setOnMenuItemClickListener { onMenuItemClick(it) }
         binding.menuView.setOnClickListener { menu.show() }
 
-        // 初始勾选（不走 suspend 版，init 时直接设）
         menu.menu.checkModeItem(overrideMode)
 
         binding.policyImportButton.setOnClickListener {

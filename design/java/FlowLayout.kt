@@ -6,11 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import kotlin.math.max
 
-/**
- * 简单流式布局：子项按自身宽度从左到右排，放不下自动换行。
- * 子项不被压缩（按 wrap_content 测量），名称不会被截断。
- * 间距用子项自身的 margin 控制。
- */
 class FlowLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,

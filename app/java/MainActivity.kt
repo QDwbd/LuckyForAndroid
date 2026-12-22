@@ -38,7 +38,7 @@ class MainActivity : BaseActivity<MainDesign>() {
 
     override suspend fun main() {
         val design = MainDesign(this)
-        // 策略/设置嵌入主界面做 Tab，底栏四格常驻，不再点进去再返回
+
         val policyDesign = PolicyGroupsDesign(this, null, embedded = true)
         val settingsDesign = SettingsDesign(this, embedded = true)
         design.attachTabContent(policyDesign.root, settingsDesign.root)
@@ -67,8 +67,7 @@ class MainActivity : BaseActivity<MainDesign>() {
                     events.onReceive {
                         when (it) {
                             Event.ActivityStart -> {
-                                // App 已在后台时复制链接再切回来也要检测，
-                                // 只在冷启动 main() 里查会漏掉
+
                                 checkClipboard(design)
                                 design.fetch()
                                 if (design.currentTab == 1) {
@@ -182,7 +181,7 @@ class MainActivity : BaseActivity<MainDesign>() {
                                 startActivity(KernelFeatureSettingsActivity::class.intent)
                         }
                     }
-                    // 被其他页面盖住（未 started）时不每秒查询仪表盘
+
                     if (luckyRunning && activityStarted) {
                         ticker.onReceive {
                             design.fetchDashboard()
@@ -192,18 +191,13 @@ class MainActivity : BaseActivity<MainDesign>() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // 单次事件/请求失败不杀主循环
+
                 Log.w("Main loop: $e", e)
                 design.showExceptionToast(e)
             }
         }
     }
 
-    /**
-     * 剪贴板有节点/订阅链接时提示添加。成功添加过的内容不再提示；
-     * 取消/失败不记，下次切回来还会提示（以前提示前就记，取消一次
-     * 这条链接就永远不再识别）。
-     */
     private fun checkClipboard(design: MainDesign) {
         if (clipboardChecking) return
         val text = clipboardText()?.trim().orEmpty()
@@ -217,7 +211,7 @@ class MainActivity : BaseActivity<MainDesign>() {
         clipboardChecking = true
         launch {
             try {
-                // 订阅链接/YAML 直接弹「只添加节点/添加整个配置」，不再先确认一遍
+
                 if (parsed !is NodeLink.Result.Nodes || design.confirm(
                         getString(R.string.clipboard_found_title),
                         getString(R.string.clipboard_found_message)
@@ -241,7 +235,6 @@ class MainActivity : BaseActivity<MainDesign>() {
         }
     }
 
-    /** 工具页「代理模式」：直接弹模式选择改模式，不跳策略页。 */
     private suspend fun changeMode(design: MainDesign, policyDesign: PolicyGroupsDesign) {
         val current = withLucky {
             queryOverride(Mihomo.OverrideSlot.Session).mode
@@ -271,13 +264,12 @@ class MainActivity : BaseActivity<MainDesign>() {
         }
     }
 
-    /** 策略 Tab 数据刷新，与 PolicyActivity 共用 refreshPolicyGroups。 */
     private suspend fun refreshPolicy(design: PolicyGroupsDesign) =
         refreshPolicyGroups(this, design) { luckyRunning }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        // 不在分析页时返回键先回分析页，不直接退出
+
         val design = design
         if (design != null && design.currentTab != 0) {
             design.selectTab(0)
@@ -344,8 +336,6 @@ class MainActivity : BaseActivity<MainDesign>() {
             return
         togglePending = true
 
-        // 独立协程执行启停（含 VPN 授权等待），期间连点直接丢弃，
-        // 不排队到授权完成后再反向切换
         launch {
             try {
                 if (luckyRunning)
@@ -388,7 +378,7 @@ class MainActivity : BaseActivity<MainDesign>() {
     }
 
     private suspend fun MainDesign.fetchDashboard() {
-        // 事件触发的 fetch 与 ticker 可能同一秒重复采样，去重避免曲线被压缩
+
         val now = System.currentTimeMillis()
         if (now - lastDashboardAt < 800)
             return
@@ -402,7 +392,7 @@ class MainActivity : BaseActivity<MainDesign>() {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // 查询/解析失败保留上一帧，不清零
+
             Log.w("Dashboard: $e", e)
             return
         }
@@ -448,7 +438,7 @@ class MainActivity : BaseActivity<MainDesign>() {
                 registerForActivityResult(RequestPermission()
                 ) { isGranted: Boolean ->
                 }
-            // 只请求一次，用户拒绝后每次进主界面不再重复弹
+
             val prefs = getSharedPreferences("main", MODE_PRIVATE)
             if (!prefs.getBoolean(KEY_NOTIFICATION_REQUESTED, false) &&
                 ContextCompat.checkSelfPermission(
@@ -463,7 +453,7 @@ class MainActivity : BaseActivity<MainDesign>() {
 
     private companion object {
         const val KEY_NOTIFICATION_REQUESTED = "notification_permission_requested"
-        // v2：旧版提示前就记 hash，取消/失败过的链接被永久压住，换键清掉
+
         const val KEY_CLIPBOARD_HASH = "clipboard_link_hash_v2"
     }
 }

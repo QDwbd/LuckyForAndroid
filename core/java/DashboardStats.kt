@@ -2,10 +2,6 @@ package lucky.core.model
 
 import kotlinx.serialization.Serializable
 
-/**
- * 仪表盘统计：自服务启动累计，停止/重启清零。
- * policies 按流量降序（全部），rules 按命中降序（最多 20），hosts 按流量降序（最多 50）。
- */
 @Serializable
 data class DashboardStats(
     val totalConnections: Long = 0,

@@ -24,7 +24,7 @@ class AppBottomSheetDialog(context: Context) : BottomSheetDialog(context) {
     private var insets: Insets = Insets.EMPTY
 
     init {
-        // 弹窗主题里 primary 是写死的，补一层主题色 overlay 跟随预设
+
         val night = context.resources.configuration.uiMode and
             android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
             android.content.res.Configuration.UI_MODE_NIGHT_YES

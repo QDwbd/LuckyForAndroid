@@ -119,7 +119,6 @@ class AppSettingsDesign(
                 }
             }
 
-            // 背景透明度滑杆：拖动实时生效并保存
             root.addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(72), dp(8), dp(24), dp(8))
