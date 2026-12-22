@@ -84,40 +84,9 @@ object ConfigYaml {
     fun buildEntry(
         values: List<Pair<String, String>>,
         mapSection: Boolean,
-    ): String {
-        val lines = mutableListOf<String>()
-        for ((key, rawValue) in values) {
-            val value = rawValue.trim()
-            if (value.isEmpty()) continue
-            if (mapSection && key == "name") {
-                lines.add("  ${q(value)}:")
-                continue
-            }
-            val prefix = when {
-                lines.isEmpty() && !mapSection -> "  - "
-                mapSection -> "    "
-                else -> "    "
-            }
-            when {
-                value.contains("\n") || (key in blockKeys &&
-                    !value.startsWith("[") && !value.startsWith("{")) -> {
-                    lines.add("$prefix$key:")
-                    val block = value.lines().dropWhile { it.isBlank() }
-                        .dropLastWhile { it.isBlank() }
-                    val minIndent = block.filter { it.isNotBlank() }
-                        .minOfOrNull { it.takeWhile { c -> c == ' ' }.length } ?: 0
-                    val target = if (mapSection) 6 else 6
-                    lines.addAll(shiftIndent(block, target - minIndent))
-                }
-                value.startsWith("[") || value.startsWith("{") ->
-                    lines.add("$prefix$key: $value")
-                value == "true" || value == "false" ||
-                    value.matches(Regex("""-?\d+(\.\d+)?""")) ->
-                    lines.add("$prefix$key: $value")
-                else -> lines.add("$prefix$key: ${q(value)}")
-            }
-        }
-        return lines.joinToString("\n")
+    ): String = YamlText.buildEntry(values, mapSection, blockKeys) { _, value ->
+        value == "true" || value == "false" ||
+            value.matches(Regex("""-?\d+(\.\d+)?"""))
     }
 
     private val blockKeys = setOf(
@@ -240,7 +209,7 @@ object ConfigYaml {
         return lines.joinToString("\n")
     }
 
-    // ---- 以下与 NodeYaml 同款的文本工具 ----
+    // ---- 段定位（与 NodeYaml 语义不同，各自保留）；通用文本工具见 YamlText ----
 
     private fun sectionRange(lines: List<String>, header: String): IntRange? {
         val start = lines.indexOfFirst {
@@ -276,125 +245,21 @@ object ConfigYaml {
         return starts
     }
 
-    /** 条目顶层字段值，嵌套块去缩进成多行文本（同 NodeYaml.entryValues）。 */
-    fun entryValues(entry: String): Map<String, String> {
-        val lines = entry.lines()
-        val first = lines.firstOrNull { it.isNotBlank() } ?: return emptyMap()
-        if (first.contains("{") && first.trimStart().startsWith("- {")) {
-            val inner = entry.substringAfter("{").substringBeforeLast("}")
-            return splitFlow(inner).mapNotNull { token ->
-                val colon = token.indexOf(':')
-                if (colon <= 0) null
-                else token.substring(0, colon).trim() to
-                    unquote(token.substring(colon + 1).trim())
-            }.toMap()
-        }
-        val baseIndent = first.takeWhile { it == ' ' }.length
-        val result = linkedMapOf<String, String>()
-        var key: String? = null
-        var inline = ""
-        val block = mutableListOf<String>()
-        fun flush() {
-            val current = key ?: return
-            result[current] = when {
-                block.any { it.isNotBlank() } -> {
-                    val minIndent = block.filter { it.isNotBlank() }
-                        .minOf { it.takeWhile { c -> c == ' ' }.length }
-                    val text = shiftIndent(block, -minIndent)
-                        .joinToString("\n").trimEnd()
-                    if (inline.isEmpty()) text else "$inline\n$text"
-                }
-                else -> unquote(inline)
-            }
-            key = null
-            inline = ""
-            block.clear()
-        }
-        val keyPattern = Regex("""^(\s*)(?:-\s+)?([A-Za-z0-9_-]+):(?:\s+(.*))?$""")
-        val fieldIndent = lines.drop(1).mapNotNull { line ->
-            val indent = line.takeWhile { it == ' ' }.length
-            if (indent > baseIndent && keyPattern.containsMatchIn(line) &&
-                !line.trimStart().startsWith("- ")
-            ) indent else null
-        }.minOrNull() ?: (baseIndent + 2)
-        for (line in lines) {
-            val match = keyPattern.find(line)
-            val indent = line.takeWhile { it == ' ' }.length
-            val isTopKey = match != null &&
-                ((key == null && indent == baseIndent) || indent == fieldIndent) &&
-                !line.trimStart().startsWith("- ") || (key == null && match != null &&
-                    line.trimStart().startsWith("- "))
-            if (isTopKey) {
-                flush()
-                key = match.groupValues[2]
-                inline = match.groupValues[3].trim()
-            } else if (key != null) {
-                block.add(line)
-            }
-        }
-        flush()
-        return result
-    }
-
-    private fun splitFlow(content: String): List<String> {
-        val result = mutableListOf<String>()
-        var depth = 0
-        var quote: Char? = null
-        val current = StringBuilder()
-        for (c in content) {
-            when {
-                quote != null -> {
-                    current.append(c)
-                    if (c == quote) quote = null
-                }
-                c == '\'' || c == '"' -> {
-                    quote = c
-                    current.append(c)
-                }
-                c == '[' || c == '{' -> {
-                    depth++
-                    current.append(c)
-                }
-                c == ']' || c == '}' -> {
-                    depth--
-                    current.append(c)
-                }
-                c == ',' && depth == 0 -> {
-                    result.add(current.toString().trim())
-                    current.clear()
-                }
-                else -> current.append(c)
-            }
-        }
-        if (current.isNotBlank()) result.add(current.toString().trim())
-        return result
-    }
+    /** 条目顶层字段值，嵌套块去缩进成多行文本。 */
+    fun entryValues(entry: String): Map<String, String> = YamlText.entryValues(
+        entry,
+        flowEntry = { it.contains("{") && it.trimStart().startsWith("- {") },
+        unescapeDoubleQuoted = true,
+    )
 
     private fun shiftIndent(lines: List<String>, delta: Int): List<String> =
-        lines.map { line ->
-            when {
-                line.isBlank() -> line
-                delta >= 0 -> " ".repeat(delta) + line
-                else -> line.drop((-delta).coerceAtMost(
-                    line.takeWhile { it == ' ' }.length
-                ))
-            }
-        }
+        YamlText.shiftIndent(lines, delta)
 
     private fun ensureTrailingNewline(original: String, result: String): String =
-        if (original.endsWith("\n") && !result.endsWith("\n")) "$result\n" else result
+        YamlText.ensureTrailingNewline(original, result)
 
-    private fun unquote(value: String): String {
-        val trimmed = value.trim()
-        return when {
-            trimmed.length >= 2 && trimmed.startsWith("'") && trimmed.endsWith("'") ->
-                trimmed.substring(1, trimmed.length - 1).replace("''", "'")
-            trimmed.length >= 2 && trimmed.startsWith("\"") && trimmed.endsWith("\"") ->
-                trimmed.substring(1, trimmed.length - 1)
-                    .replace("\\\"", "\"").replace("\\\\", "\\")
-            else -> trimmed
-        }
-    }
+    private fun unquote(value: String): String =
+        YamlText.unquote(value, unescapeDoubleQuoted = true)
 
-    private fun q(value: String): String = "'" + value.replace("'", "''") + "'"
+    private fun q(value: String): String = YamlText.q(value)
 }
