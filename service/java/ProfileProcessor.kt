@@ -38,7 +38,7 @@ object ProfileProcessor {
 
     suspend fun apply(context: Context, uuid: UUID, callback: IFetchObserver? = null) {
         processLock.withLock {
-            val snapshot = profileLock.withLock {
+            val (snapshot, force) = profileLock.withLock {
                 val pending = PendingDao().queryByUUID(uuid)
                     ?: throw IllegalArgumentException("profile $uuid not found")
 
@@ -50,12 +50,21 @@ object ProfileProcessor {
                 context.pendingDir.resolve(pending.uuid.toString())
                     .copyRecursively(context.processingDir, overwrite = true)
 
-                pending
+                // Only re-download when the source actually changed (or on
+                // first import). Committing local edits to a subscription
+                // profile — e.g. user-added groups/providers kept in the
+                // overlay — must validate the pending config as-is instead
+                // of overwriting it with a fresh fetch.
+                val old = ImportedDao().queryByUUID(pending.uuid)
+                val force = pending.type != Profile.Type.File &&
+                    (old == null || old.source != pending.source || old.type != pending.type)
+
+                pending to force
             }
 
-            val force = snapshot.type != Profile.Type.File
-
             fetchAndValid(context, snapshot.source, force, callback)
+
+            mergeOverlay(context, snapshot.uuid, snapshot.type, snapshot.source, callback)
 
             val info = if (snapshot.type == Profile.Type.Url)
                 fetchSubscriptionInfo(snapshot.source)
@@ -129,6 +138,8 @@ object ProfileProcessor {
 
             fetchAndValid(context, snapshot.source, true, callback)
 
+            mergeOverlay(context, snapshot.uuid, snapshot.type, snapshot.source, callback)
+
             val info = if (snapshot.type == Profile.Type.Url)
                 fetchSubscriptionInfo(snapshot.source)
             else
@@ -155,6 +166,44 @@ object ProfileProcessor {
 
                 context.sendProfileChanged(snapshot.uuid)
             }
+        }
+    }
+
+    /**
+     * Merge user-added groups/providers (ProfileOverlay) into the config
+     * just fetched into processingDir, then validate the merged result
+     * (force=false: no re-download, but provider files for user-added
+     * providers are fetched). Runs on every apply/update — manual and
+     * automatic updates both funnel through here — before
+     * replaceImported publishes the config.
+     *
+     * If merging or validating the merged config fails, fall back to the
+     * plain subscription config so the update still succeeds; the overlay
+     * is kept and retried on the next update.
+     */
+    private suspend fun mergeOverlay(
+        context: Context,
+        uuid: UUID,
+        type: Profile.Type,
+        source: String,
+        callback: IFetchObserver?,
+    ) {
+        if (type == Profile.Type.File) return
+        if (!ProfileOverlay.hasEntries(context, uuid)) return
+
+        val config = context.processingDir.resolve("config.yaml")
+        val original = config.takeIf { it.exists() }?.readText() ?: return
+        try {
+            val merged = ProfileOverlay.mergeInto(context, uuid, original)
+            if (merged == original) return
+            config.writeText(merged)
+            fetchAndValid(context, source, false, callback)
+        } catch (e: CancellationException) {
+            config.writeText(original)
+            throw e
+        } catch (e: Exception) {
+            Log.w("Merge overlay failed, keeping subscription config: $e", e)
+            config.writeText(original)
         }
     }
 
@@ -240,6 +289,7 @@ object ProfileProcessor {
                 imported.deleteRecursively()
                 context.importedDir.resolve("$uuid.tmp").deleteRecursively()
                 context.importedDir.resolve("$uuid.old").deleteRecursively()
+                ProfileOverlay.delete(context, uuid)
 
                 val store = ServiceStore(context)
 

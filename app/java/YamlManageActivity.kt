@@ -132,6 +132,7 @@ abstract class YamlManageActivity : BaseActivity<NodeManageDesign>() {
         newYaml: String,
         doneMessage: String,
         logTag: String,
+        onFailure: (() -> Unit)? = null,
     ) {
         val active = profile ?: return
         if (saving) return
@@ -151,6 +152,7 @@ abstract class YamlManageActivity : BaseActivity<NodeManageDesign>() {
                 throw e
             } catch (e: Exception) {
                 Log.w("$logTag save: $e", e)
+                runCatching { onFailure?.invoke() }
                 runCatching { withProfile { release(active.uuid) } }
                 design.showExceptionToast(e)
                 reload(design)

@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import lucky.common.util.intent
 import lucky.design.NodeManageDesign
 import lucky.design.R
+import lucky.service.ProfileOverlay
 import lucky.service.model.Profile
 
 class ConfigManageActivity : YamlManageActivity() {
@@ -14,6 +15,9 @@ class ConfigManageActivity : YamlManageActivity() {
     }
 
     private var entries: List<ConfigYaml.Entry> = emptyList()
+    // (section, name) pairs the user added on a subscription profile;
+    // kept in ProfileOverlay and re-merged after every subscription update.
+    private var overlayNames: Set<Pair<String, String>> = emptySet()
     private val mode: String get() = intent.getStringExtra(EXTRA_MODE) ?: MODE_GROUP
 
     override suspend fun main() {
@@ -21,6 +25,9 @@ class ConfigManageActivity : YamlManageActivity() {
             MODE_PROVIDER -> "外部资源管理"
             else -> "策略组管理"
         }
+        // The custom activity bar reads context.title when the design is
+        // created; the manifest label is fixed to 策略组管理 for both modes.
+        setTitle(title)
         val design = NodeManageDesign(this, title)
         setContentDesign(design)
         design.onNodeClick = { index -> entries.getOrNull(index)?.let { onEntry(it) } }
@@ -44,28 +51,30 @@ class ConfigManageActivity : YamlManageActivity() {
                     ConfigYaml.parseMap(yaml, "rule-providers:")
             else -> ConfigYaml.parseList(yaml, "proxy-groups:")
         }
-        val editable = active.type == Profile.Type.File
+        overlayNames = if (active.type == Profile.Type.File) emptySet()
+        else ProfileOverlay.names(this, active.uuid)
         design.showMessage(
             when {
+                entries.isEmpty() && active.type != Profile.Type.File ->
+                    "当前配置「${active.name}」还没有${if (mode == MODE_PROVIDER) "外部资源" else "策略组"}，点上方按钮新增。自己新增的内容会在订阅更新后自动保留，节点照常更新。"
                 entries.isEmpty() ->
                     "当前配置「${active.name}」还没有${if (mode == MODE_PROVIDER) "外部资源" else "策略组"}，点上方按钮新增。"
                 active.type != Profile.Type.File ->
-                    "当前配置「${active.name}」共 ${entries.size} 项。这是订阅配置，更新会覆盖手动修改，不能直接改；克隆为文件配置后可编辑。"
+                    "当前配置「${active.name}」共 ${entries.size} 项。这是订阅配置，订阅自带内容不能改；本地新增的（标「本地」）可以编辑删除，订阅更新后自动保留。"
                 else ->
                     "当前配置「${active.name}」共 ${entries.size} 项，点条目编辑或删除。"
             }
         )
         design.showNodes(entries.map { entry ->
             NodeManageDesign.Item(
-                entry.name.ifEmpty { "(未命名)" },
+                entry.name.ifEmpty { "(未命名)" } +
+                    if (isOverlay(entry)) "（本地）" else "",
                 subtitleOf(entry)
             )
         })
-        if (editable) {
-            design.showAddButton(
-                if (mode == MODE_PROVIDER) "新增规则集" else "新增策略组"
-            )
-        }
+        design.showAddButton(
+            if (mode == MODE_PROVIDER) "新增规则集" else "新增策略组"
+        )
     }
 
     private fun subtitleOf(entry: ConfigYaml.Entry): String {
@@ -85,9 +94,16 @@ class ConfigManageActivity : YamlManageActivity() {
         return parts.filter { it.isNotEmpty() }.joinToString(" · ")
     }
 
+    private fun isOverlay(entry: ConfigYaml.Entry): Boolean =
+        (entry.section to entry.name) in overlayNames
+
     private fun onEntry(entry: ConfigYaml.Entry) {
         val design = design ?: return
-        if (!ensureEditable(design, "订阅配置不能直接改，先克隆为文件配置")) return
+        if (saving) return
+        if (profile?.type != Profile.Type.File && !isOverlay(entry)) {
+            toast(design, "这是订阅自带内容，不能改；自己新增的可以改")
+            return
+        }
         AlertDialog.Builder(this)
             .setTitle(entry.name)
             .setItems(arrayOf("编辑", "删除")) { _, which ->
@@ -102,7 +118,7 @@ class ConfigManageActivity : YamlManageActivity() {
 
     private fun onAdd() {
         val design = design ?: return
-        if (saving || profile?.type != Profile.Type.File) return
+        if (saving) return
         if (mode == MODE_PROVIDER) {
             AlertDialog.Builder(this)
                 .setTitle("新增规则集")
@@ -217,7 +233,30 @@ class ConfigManageActivity : YamlManageActivity() {
                         toast(design, "YAML 不正确，检查字段写法")
                         false
                     } else {
-                        save(design, newYaml, "已保存", "Config manage")
+                        // On a subscription profile, record the entry in
+                        // the overlay so it is re-merged after every
+                        // subscription update; roll back if saving fails
+                        // validation, so a bad entry cannot poison updates.
+                        val active = profile
+                        val rollback = if (active != null &&
+                            active.type != Profile.Type.File
+                        ) {
+                            val snapshot = ProfileOverlay.readRaw(this, active.uuid)
+                            ProfileOverlay.put(
+                                this, active.uuid, entry.section,
+                                if (isNew) null else entry.name, name, text
+                            )
+                            ({ ProfileOverlay.restoreRaw(this, active.uuid, snapshot) })
+                        } else null
+                        val doneMessage = if (isNew && rollback != null) {
+                            val kind = when (entry.section) {
+                                "proxy-groups:" -> "本地策略组"
+                                "proxy-providers:" -> "本地节点订阅"
+                                else -> "本地规则集"
+                            }
+                            "已添加$kind，订阅更新后会自动保留"
+                        } else "已保存"
+                        save(design, newYaml, doneMessage, "Config manage", rollback)
                         true
                     }
                 }
@@ -230,7 +269,18 @@ class ConfigManageActivity : YamlManageActivity() {
             "删除",
             "删除「${entry.name}」？引用它的地方需要自己改，内核校验不过不会保存。"
         ) {
-            save(design, ConfigYaml.deleteEntry(yaml, entry), "已删除", "Config manage")
+            val active = profile
+            val rollback = if (active != null &&
+                active.type != Profile.Type.File
+            ) {
+                val snapshot = ProfileOverlay.readRaw(this, active.uuid)
+                ProfileOverlay.remove(this, active.uuid, entry.section, entry.name)
+                ({ ProfileOverlay.restoreRaw(this, active.uuid, snapshot) })
+            } else null
+            save(
+                design, ConfigYaml.deleteEntry(yaml, entry),
+                "已删除", "Config manage", rollback
+            )
         }
     }
 }
