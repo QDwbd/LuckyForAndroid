@@ -18,7 +18,7 @@ class ConfigManageActivity : YamlManageActivity() {
 
     override suspend fun main() {
         val title = when (mode) {
-            MODE_PROVIDER -> "Provider 管理"
+            MODE_PROVIDER -> "外部资源管理"
             else -> "策略组管理"
         }
         val design = NodeManageDesign(this, title)
@@ -35,7 +35,7 @@ class ConfigManageActivity : YamlManageActivity() {
 
     override suspend fun reload(design: NodeManageDesign) {
         if (mode == MODE_PROVIDER) {
-            design.showSecondaryButton(getString(R.string.provider_runtime_entry))
+            design.showSecondaryButton(getString(R.string.tool_update_rules))
         }
         val active = loadActiveYaml(design) ?: return
         entries = when (mode) {

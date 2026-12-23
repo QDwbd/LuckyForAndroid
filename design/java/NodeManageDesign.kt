@@ -22,6 +22,15 @@ class NodeManageDesign(
         sectionTitle(title ?: context.getString(R.string.tool_node_manage))
     }
 
+    // Declared before message/list so it sits under the title, above the list.
+    private val secondaryButton = actionButton("") { onSecondaryClick?.invoke() }
+        .apply { visibility = android.view.View.GONE }
+
+    fun showSecondaryButton(text: String) {
+        secondaryButton.text = text
+        secondaryButton.visibility = android.view.View.VISIBLE
+    }
+
     private val message = bodyText()
     private val list = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -38,14 +47,6 @@ class NodeManageDesign(
     fun showAddButton(text: String) {
         addButton.text = text
         addButton.visibility = android.view.View.VISIBLE
-    }
-
-    private val secondaryButton = actionButton("") { onSecondaryClick?.invoke() }
-        .apply { visibility = android.view.View.GONE }
-
-    fun showSecondaryButton(text: String) {
-        secondaryButton.text = text
-        secondaryButton.visibility = android.view.View.VISIBLE
     }
 
     fun showMessage(text: String) {

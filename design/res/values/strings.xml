@@ -417,7 +417,8 @@
     <string name="tools_sub_node_manage">编辑或删除单个节点</string>
     <string name="tool_group_manage">策略组管理</string>
     <string name="tools_sub_group_manage">编辑策略组类型、节点和测速参数</string>
-    <string name="tool_provider_manage">Provider 管理</string>
+    <string name="tool_provider_manage">外部资源管理</string>
+    <string name="tool_update_rules">更新规则集</string>
     <string name="tools_sub_provider_manage">增删改节点订阅与规则集</string>
     <string name="reset_auto_select">恢复自动选择</string>
     <string name="experimental_setting">实验功能</string>
@@ -468,7 +469,6 @@
     <string name="tools_sub_profiles_format">当前：%1$s · 点此切换/新建</string>
     <string name="tools_sub_profiles_none">未选择配置 · 点此新建</string>
     <string name="tools_feedback_entry">问题反馈 ›</string>
-    <string name="provider_runtime_entry">查看运行状态与更新</string>
     <string name="profile_info_title">配置信息</string>
     <string name="profile_expire_format">到期 %1$s</string>
     <string name="profile_expired">已到期</string>
