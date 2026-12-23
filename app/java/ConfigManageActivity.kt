@@ -48,7 +48,7 @@ class ConfigManageActivity : YamlManageActivity() {
         design.showMessage(
             when {
                 entries.isEmpty() ->
-                    "当前配置「${active.name}」还没有${if (mode == MODE_PROVIDER) " provider" else "策略组"}，点下方按钮新增。"
+                    "当前配置「${active.name}」还没有${if (mode == MODE_PROVIDER) "外部资源" else "策略组"}，点上方按钮新增。"
                 active.type != Profile.Type.File ->
                     "当前配置「${active.name}」共 ${entries.size} 项。这是订阅配置，更新会覆盖手动修改，不能直接改；克隆为文件配置后可编辑。"
                 else ->
@@ -63,7 +63,7 @@ class ConfigManageActivity : YamlManageActivity() {
         })
         if (editable) {
             design.showAddButton(
-                if (mode == MODE_PROVIDER) "新增 Provider" else "新增策略组"
+                if (mode == MODE_PROVIDER) "新增规则集" else "新增策略组"
             )
         }
     }
@@ -105,7 +105,7 @@ class ConfigManageActivity : YamlManageActivity() {
         if (saving || profile?.type != Profile.Type.File) return
         if (mode == MODE_PROVIDER) {
             AlertDialog.Builder(this)
-                .setTitle("新增 Provider")
+                .setTitle("新增规则集")
                 .setItems(arrayOf("节点订阅 (proxy-providers)", "规则集 (rule-providers)")) { _, which ->
                     val section = if (which == 0) "proxy-providers:" else "rule-providers:"
                     editEntry(

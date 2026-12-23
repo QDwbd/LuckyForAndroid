@@ -31,6 +31,15 @@ class NodeManageDesign(
         secondaryButton.visibility = android.view.View.VISIBLE
     }
 
+    // Also declared before message/list: title → secondary → add → list.
+    private val addButton = actionButton("") { onAddClick?.invoke() }
+        .apply { visibility = android.view.View.GONE }
+
+    fun showAddButton(text: String) {
+        addButton.text = text
+        addButton.visibility = android.view.View.VISIBLE
+    }
+
     private val message = bodyText()
     private val list = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -39,14 +48,6 @@ class NodeManageDesign(
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
         column.addView(this)
-    }
-
-    private val addButton = actionButton("") { onAddClick?.invoke() }
-        .apply { visibility = android.view.View.GONE }
-
-    fun showAddButton(text: String) {
-        addButton.text = text
-        addButton.visibility = android.view.View.VISIBLE
     }
 
     fun showMessage(text: String) {
