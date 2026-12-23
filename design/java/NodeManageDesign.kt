@@ -16,6 +16,7 @@ class NodeManageDesign(
 
     var onNodeClick: ((Int) -> Unit)? = null
     var onAddClick: (() -> Unit)? = null
+    var onSecondaryClick: (() -> Unit)? = null
 
     init {
         sectionTitle(title ?: context.getString(R.string.tool_node_manage))
@@ -37,6 +38,14 @@ class NodeManageDesign(
     fun showAddButton(text: String) {
         addButton.text = text
         addButton.visibility = android.view.View.VISIBLE
+    }
+
+    private val secondaryButton = actionButton("") { onSecondaryClick?.invoke() }
+        .apply { visibility = android.view.View.GONE }
+
+    fun showSecondaryButton(text: String) {
+        secondaryButton.text = text
+        secondaryButton.visibility = android.view.View.VISIBLE
     }
 
     fun showMessage(text: String) {

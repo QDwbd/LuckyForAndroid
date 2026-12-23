@@ -1,6 +1,7 @@
 package lucky
 
 import android.app.AlertDialog
+import lucky.common.util.intent
 import lucky.design.NodeManageDesign
 import lucky.design.R
 import lucky.service.model.Profile
@@ -24,10 +25,18 @@ class ConfigManageActivity : YamlManageActivity() {
         setContentDesign(design)
         design.onNodeClick = { index -> entries.getOrNull(index)?.let { onEntry(it) } }
         design.onAddClick = { onAdd() }
+        if (mode == MODE_PROVIDER) {
+            design.onSecondaryClick = {
+                startActivity(ProvidersActivity::class.intent)
+            }
+        }
         reload(design)
     }
 
     override suspend fun reload(design: NodeManageDesign) {
+        if (mode == MODE_PROVIDER) {
+            design.showSecondaryButton(getString(R.string.provider_runtime_entry))
+        }
         val active = loadActiveYaml(design) ?: return
         entries = when (mode) {
             MODE_PROVIDER ->

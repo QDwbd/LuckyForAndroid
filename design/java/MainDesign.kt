@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Build
 import android.view.Choreographer
 import android.text.TextUtils
@@ -30,22 +31,23 @@ import lucky.design.util.root
 import lucky.design.util.secondaryTextColor
 import lucky.design.util.themedTextColor
 import lucky.design.view.DistributionBarView
+import lucky.design.util.elapsedIntervalString
 import lucky.design.view.RingView
+import lucky.service.model.Profile
 import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
-import kotlin.math.max
 
 class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
     sealed class Request {
         object ToggleStatus : Request()
         object OpenProxy : Request()
         object OpenProfiles : Request()
-        object OpenProviders : Request()
         object OpenLogs : Request()
         object OpenFeedback : Request()
-        object OpenNewProfile : Request()
         object OpenNetworkInfo : Request()
         object OpenKernelStatus : Request()
         object CloseAllConnections : Request()
@@ -88,8 +90,7 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
     override val root: View
         get() = binding.root
 
-    private val uploadHistory = ArrayDeque<Long>()
-    private val downloadHistory = ArrayDeque<Long>()
+    private var analysisTab = 0
 
     private var legendSignature: List<String> = emptyList()
     private var ruleSignature: List<Pair<String, String>> = emptyList()
@@ -101,12 +102,77 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         }
     }
 
+    suspend fun setProfileInfo(profile: Profile?) {
+        withContext(Dispatchers.Main) {
+            if (profile == null) {
+                binding.profileInfoCard.visibility = View.GONE
+                return@withContext
+            }
+            binding.profileInfoCard.visibility = View.VISIBLE
+
+            val isFile = profile.type == Profile.Type.File
+            val used = profile.upload + profile.download
+            val showUsage = !isFile && profile.total > 0
+            binding.profileInfoProgress.visibility =
+                if (showUsage) View.VISIBLE else View.GONE
+            if (showUsage) {
+                binding.profileInfoProgress.progress =
+                    (used.toDouble() / profile.total.toDouble() * 1000)
+                        .toInt().coerceIn(0, 1000)
+            }
+
+            binding.profileInfoExpire.visibility =
+                if (!isFile && profile.expire > 0) View.VISIBLE else View.GONE
+            if (!isFile && profile.expire > 0) {
+                binding.profileInfoExpire.text =
+                    if (profile.expire <= System.currentTimeMillis()) {
+                        context.getString(R.string.profile_expired)
+                    } else {
+                        context.getString(
+                            R.string.profile_expire_format,
+                            SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                                .format(Date(profile.expire))
+                        )
+                    }
+            }
+
+            val parts = mutableListOf<String>()
+            if (showUsage) {
+                parts.add(
+                    context.getString(
+                        R.string.profile_usage_format,
+                        formatBytes(used), formatBytes(profile.total)
+                    )
+                )
+            }
+            // Only the host is shown; the full subscription URL carries a token.
+            val host = if (isFile) null else Uri.parse(profile.source).host
+            parts.add(
+                host ?: context.getString(
+                    when (profile.type) {
+                        Profile.Type.File -> R.string.profile_local
+                        Profile.Type.External -> R.string.profile_external
+                        Profile.Type.Url -> R.string.profile_subscription
+                    }
+                )
+            )
+            if (profile.updatedAt > 0) {
+                parts.add(
+                    context.getString(
+                        R.string.profile_updated_format,
+                        (System.currentTimeMillis() - profile.updatedAt)
+                            .coerceAtLeast(0).elapsedIntervalString(context)
+                    )
+                )
+            }
+            binding.profileInfoDetail.text = parts.joinToString(" · ")
+        }
+    }
+
     suspend fun setLuckyRunning(running: Boolean) {
         withContext(Dispatchers.Main) {
             binding.luckyRunning = running
             if (!running) {
-                uploadHistory.clear()
-                downloadHistory.clear()
                 renderDashboard(DashboardStats())
             }
         }
@@ -114,45 +180,36 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
 
     suspend fun setMode(mode: TunnelState.Mode) {
         withContext(Dispatchers.Main) {
-            binding.mode = when (mode) {
+            val modeText = when (mode) {
                 TunnelState.Mode.Direct -> context.getString(R.string.direct_mode)
                 TunnelState.Mode.Global -> context.getString(R.string.global_mode)
                 TunnelState.Mode.Rule -> context.getString(R.string.rule_mode)
                 TunnelState.Mode.Script -> "Script"
                 TunnelState.Mode.Unknown -> "Unknown"
             }
-        }
-    }
-
-    suspend fun setHasProviders(has: Boolean) {
-        withContext(Dispatchers.Main) {
-            binding.hasProviders = has
+            binding.mode = modeText
+            binding.modeLabel = context.getString(R.string.dashboard_mode_format, modeText)
         }
     }
 
     suspend fun setDashboard(stats: DashboardStats) {
         withContext(Dispatchers.Main) {
-            uploadHistory.addLast(stats.uploadNow)
-            downloadHistory.addLast(stats.downloadNow)
-            while (uploadHistory.size > 60) uploadHistory.removeFirst()
-            while (downloadHistory.size > 60) downloadHistory.removeFirst()
             renderDashboard(stats)
         }
     }
 
     private fun renderDashboard(stats: DashboardStats) {
-        binding.totalConnections.text = stats.totalConnections.toString()
+        binding.totalConnections.text = context.getString(
+            R.string.dashboard_total_connections_format, stats.totalConnections
+        )
         binding.activeConnections.text = stats.activeConnections.toString()
         binding.uploadSpeed.text = formatSpeed(stats.uploadNow)
         binding.downloadSpeed.text = formatSpeed(stats.downloadNow)
-        binding.uploadTotal.text = formatBytes(stats.uploadTotal)
-        binding.downloadTotal.text = formatBytes(stats.downloadTotal)
-
-        val peak = max(uploadHistory.maxOrNull() ?: 0L, downloadHistory.maxOrNull() ?: 0L)
-        binding.trafficChart.setData(
-            uploadHistory.toList(),
-            downloadHistory.toList(),
-            if (peak > 0) formatSpeed(peak) else ""
+        binding.uploadTotal.text = context.getString(
+            R.string.dashboard_total_format, formatBytes(stats.uploadTotal)
+        )
+        binding.downloadTotal.text = context.getString(
+            R.string.dashboard_total_format, formatBytes(stats.downloadTotal)
         )
 
         renderPolicies(stats)
@@ -163,7 +220,9 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
     private fun renderPolicies(stats: DashboardStats) {
         val policies = stats.policies.filter { it.traffic > 0 }
         val total = policies.sumOf { it.traffic }
-        binding.policyTotal.text = formatBytes(total)
+        binding.policyTotal.text = context.getString(
+            R.string.dashboard_total_format, formatBytes(total)
+        )
         binding.policyEmpty.visibility = if (policies.isEmpty()) View.VISIBLE else View.GONE
         binding.policyLegend.visibility = if (policies.isEmpty()) View.GONE else View.VISIBLE
 
@@ -380,6 +439,33 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         return column
     }
 
+    fun selectAnalysisTab(tab: Int) {
+        analysisTab = tab
+        val tabs = listOf(
+            binding.analysisTabPolicy, binding.analysisTabRule, binding.analysisTabHost
+        )
+        val contents = listOf(
+            binding.analysisPolicyContent,
+            binding.analysisRuleContent,
+            binding.analysisHostContent
+        )
+        val selectedColor = context.resolveThemedColor(
+            com.google.android.material.R.attr.colorSecondary
+        )
+        tabs.forEachIndexed { index, view ->
+            val selected = index == tab
+            view.background = if (selected) GradientDrawable().apply {
+                setColor(selectedColor)
+                cornerRadius = dp(15).toFloat()
+            } else rippleDrawable(borderless = false)
+            view.setTextColor(if (selected) 0xFFFFFFFF.toInt() else secondaryTextColor())
+            view.setTypeface(view.typeface, if (selected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+        }
+        contents.forEachIndexed { index, view ->
+            view.visibility = if (index == tab) View.VISIBLE else View.GONE
+        }
+    }
+
     data class ModeChoice(val mode: TunnelState.Mode?)
 
     suspend fun showModePicker(current: TunnelState.Mode?): ModeChoice? {
@@ -439,6 +525,7 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
     init {
         binding.self = this
         binding.selectedTab = 0
+        selectAnalysisTab(analysisTab)
 
         binding.bottomNavigationCard.clipToOutline = true
         binding.navAnalysis.setOnClickListener { selectTab(0) }

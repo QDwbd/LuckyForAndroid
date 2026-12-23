@@ -92,8 +92,6 @@ class MainActivity : BaseActivity<MainDesign>() {
                                 launch { changeMode(design, policyDesign) }
                             is MainDesign.Request.OpenProfiles ->
                                 startActivity(ProfilesActivity::class.intent)
-                            is MainDesign.Request.OpenProviders ->
-                                startActivity(ProvidersActivity::class.intent)
                             is MainDesign.Request.OpenFeedback ->
                                 startActivity(FeedbackActivity::class.intent)
                             is MainDesign.Request.OpenLogs -> {
@@ -103,8 +101,6 @@ class MainActivity : BaseActivity<MainDesign>() {
                                     startActivity(LogsActivity::class.intent)
                                 }
                             }
-                            is MainDesign.Request.OpenNewProfile ->
-                                startActivity(NewProfileActivity::class.intent)
                             is MainDesign.Request.OpenNetworkInfo ->
                                 startActivity(NetworkInfoActivity::class.intent)
                             is MainDesign.Request.OpenKernelStatus ->
@@ -361,16 +357,11 @@ class MainActivity : BaseActivity<MainDesign>() {
         val state = withLucky {
             queryTunnelState()
         }
-        val providers = withLucky {
-            queryProviders()
-        }
-
         setMode(state.mode)
-        setHasProviders(providers.isNotEmpty())
 
-        withProfile {
-            setProfileName(queryActive()?.name)
-        }
+        val active = withProfile { queryActive() }
+        setProfileName(active?.name)
+        setProfileInfo(active)
 
         if (luckyRunning) {
             fetchDashboard()
