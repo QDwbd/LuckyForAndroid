@@ -60,7 +60,7 @@ class ConfigManageActivity : YamlManageActivity() {
                 entries.isEmpty() ->
                     "当前配置「${active.name}」还没有${if (mode == MODE_PROVIDER) "外部资源" else "策略组"}，点上方按钮新增。"
                 active.type != Profile.Type.File ->
-                    "当前配置「${active.name}」共 ${entries.size} 项。这是订阅配置，订阅自带内容不能改；本地新增的（标「本地」）可以编辑删除，订阅更新后自动保留。"
+                    "当前配置「${active.name}」共 ${entries.size} 项。这是订阅配置：本地新增的（标「本地」）订阅更新后自动保留；订阅自带的也能删改，更新后会恢复原样。"
                 else ->
                     "当前配置「${active.name}」共 ${entries.size} 项，点条目编辑或删除。"
             }
@@ -100,10 +100,6 @@ class ConfigManageActivity : YamlManageActivity() {
     private fun onEntry(entry: ConfigYaml.Entry) {
         val design = design ?: return
         if (saving) return
-        if (profile?.type != Profile.Type.File && !isOverlay(entry)) {
-            toast(design, "这是订阅自带内容，不能改；自己新增的可以改")
-            return
-        }
         AlertDialog.Builder(this)
             .setTitle(entry.name)
             .setItems(arrayOf("编辑", "删除")) { _, which ->
@@ -233,14 +229,20 @@ class ConfigManageActivity : YamlManageActivity() {
                         toast(design, "YAML 不正确，检查字段写法")
                         false
                     } else {
-                        // On a subscription profile, record the entry in
-                        // the overlay so it is re-merged after every
-                        // subscription update; roll back if saving fails
-                        // validation, so a bad entry cannot poison updates.
+                        // On a subscription profile, new entries and
+                        // edits to local (overlay) entries are recorded
+                        // in the overlay so they are re-merged after
+                        // every subscription update; roll back if saving
+                        // fails validation, so a bad entry cannot poison
+                        // updates. Edits to subscription built-in entries
+                        // only touch the current config.yaml and are
+                        // never recorded, so the next update restores
+                        // them as the subscription provides.
                         val active = profile
-                        val rollback = if (active != null &&
+                        val subscription = active != null &&
                             active.type != Profile.Type.File
-                        ) {
+                        val local = isNew || isOverlay(entry)
+                        val rollback = if (active != null && subscription && local) {
                             val snapshot = ProfileOverlay.readRaw(this, active.uuid)
                             ProfileOverlay.put(
                                 this, active.uuid, entry.section,
@@ -255,6 +257,8 @@ class ConfigManageActivity : YamlManageActivity() {
                                 else -> "本地规则集"
                             }
                             "已添加$kind，订阅更新后会自动保留"
+                        } else if (subscription && !local) {
+                            "已修改，订阅更新后会恢复"
                         } else "已保存"
                         save(design, newYaml, doneMessage, "Config manage", rollback)
                         true
@@ -265,21 +269,26 @@ class ConfigManageActivity : YamlManageActivity() {
     }
 
     private fun deleteEntry(design: NodeManageDesign, entry: ConfigYaml.Entry) {
+        val active = profile
+        val subscription = active != null && active.type != Profile.Type.File
+        val local = isOverlay(entry)
         showDeleteConfirm(
             "删除",
-            "删除「${entry.name}」？引用它的地方需要自己改，内核校验不过不会保存。"
+            "删除「${entry.name}」？引用它的地方需要自己改，内核校验不过不会保存。" +
+                if (subscription && !local) "这是订阅自带内容，订阅更新后会恢复。" else ""
         ) {
-            val active = profile
-            val rollback = if (active != null &&
-                active.type != Profile.Type.File
-            ) {
+            // Only local entries are removed from the overlay; deleting
+            // a subscription built-in entry touches just the current
+            // config.yaml, so the next update brings it back.
+            val rollback = if (active != null && subscription && local) {
                 val snapshot = ProfileOverlay.readRaw(this, active.uuid)
                 ProfileOverlay.remove(this, active.uuid, entry.section, entry.name)
                 ({ ProfileOverlay.restoreRaw(this, active.uuid, snapshot) })
             } else null
             save(
                 design, ConfigYaml.deleteEntry(yaml, entry),
-                "已删除", "Config manage", rollback
+                if (subscription && !local) "已删除，订阅更新后会恢复" else "已删除",
+                "Config manage", rollback
             )
         }
     }
