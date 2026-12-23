@@ -5,11 +5,6 @@
         <variable
             name="self"
             type="lucky.design.SettingsDesign" />
-        <variable
-            name="embedded"
-            type="boolean" />
-
-        <import type="android.view.View" />
         <import type="lucky.design.SettingsDesign.Request" />
     </data>
 
@@ -27,8 +22,7 @@
             android:paddingTop="@{self.surface.insets.top}"
             android:text="@string/tab_settings"
             android:textSize="30sp"
-            android:textStyle="bold"
-            android:visibility="@{embedded ? View.VISIBLE : View.GONE}" />
+            android:textStyle="bold" />
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
@@ -36,7 +30,6 @@
         android:layout_weight="1">
 
         <lucky.design.view.ObservableScrollView
-            android:id="@+id/scroll_root"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scrollbars="none">
@@ -46,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
-                android:paddingTop="@{embedded ? 18f : (float) self.surface.insets.top + @dimen/toolbar_height}"
+                android:paddingTop="@{18f}"
                 android:paddingBottom="@{self.surface.insets.bottom + 288}">
 
                 <FrameLayout
@@ -329,17 +322,6 @@
 
             </LinearLayout>
         </lucky.design.view.ObservableScrollView>
-
-        <lucky.design.view.ActivityBarLayout
-            android:id="@+id/activity_bar_layout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="@{self.surface.insets.top}"
-            android:paddingEnd="@dimen/item_tailing_margin"
-            android:visibility="@{embedded ? View.GONE : View.VISIBLE}">
-
-            <include layout="@layout/common_activity_bar" />
-        </lucky.design.view.ActivityBarLayout>
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
     </LinearLayout>

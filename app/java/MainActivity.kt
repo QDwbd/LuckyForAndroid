@@ -40,7 +40,7 @@ class MainActivity : BaseActivity<MainDesign>() {
         val design = MainDesign(this)
 
         val policyDesign = PolicyGroupsDesign(this, null, embedded = true)
-        val settingsDesign = SettingsDesign(this, embedded = true)
+        val settingsDesign = SettingsDesign(this)
         design.attachTabContent(policyDesign.root, settingsDesign.root)
         design.onTabSelected = { tab ->
             if (tab == 1) launch { refreshPolicy(policyDesign) }

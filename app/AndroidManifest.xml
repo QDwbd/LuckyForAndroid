@@ -151,10 +151,6 @@
             android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:label="@string/logcat" />
-        <activity android:name=".SettingsActivity"
-            android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:label="@string/settings" />
         <activity android:name=".NetworkSettingsActivity"
             android:configChanges="uiMode|orientation|screenSize|keyboardHidden"
             android:exported="false"
