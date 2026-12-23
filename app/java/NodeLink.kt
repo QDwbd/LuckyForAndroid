@@ -12,14 +12,12 @@ object NodeLink {
 
         data class Nodes(
             val name: String,
-            val entries: String,
-            val names: List<String>
+            val entries: String
         ) : Result()
 
         data class YamlConfig(
             val name: String,
             val entries: String,
-            val names: List<String>,
             val wholeYaml: String
         ) : Result()
     }
@@ -82,8 +80,7 @@ object NodeLink {
             if (proxies.isNotEmpty())
                 return Result.Nodes(
                     proxies.first().first,
-                    proxies.joinToString("") { it.second }.trimEnd(),
-                    proxies.map { it.first }
+                    proxies.joinToString("") { it.second }.trimEnd()
                 )
         }
 
@@ -176,7 +173,7 @@ object NodeLink {
                 else -> " ".repeat(2 - baseIndent) + line
             }
         }
-        return Result.YamlConfig(names.first(), normalized, names, text)
+        return Result.YamlConfig(names.first(), normalized, text)
     }
 
     fun templateYaml(entries: String, names: List<String>, template: String): String =

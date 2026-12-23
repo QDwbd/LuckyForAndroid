@@ -234,9 +234,6 @@ object ConfigYaml {
         unescapeDoubleQuoted = true,
     )
 
-    private fun shiftIndent(lines: List<String>, delta: Int): List<String> =
-        YamlText.shiftIndent(lines, delta)
-
     private fun ensureTrailingNewline(original: String, result: String): String =
         YamlText.ensureTrailingNewline(original, result)
 

@@ -18,6 +18,4 @@
     <color name="glass_nav_stroke_light">#B3FFFFFF</color>
     <color name="glass_nav_stroke_dark">#59FFFFFF</color>
 
-    <color name="dashboard_green">#34C759</color>
-    <color name="dashboard_blue">#0A84FF</color>
 </resources>

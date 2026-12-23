@@ -75,22 +75,11 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         )
     }
 
-    fun openActiveConnections() {
-        request(
-            Request.OpenConnections(
-                "active", "",
-                context.getString(R.string.dashboard_active_connections)
-            )
-        )
-    }
-
     private val binding = DesignMainBinding
         .inflate(context.layoutInflater, context.root, false)
 
     override val root: View
         get() = binding.root
-
-    private var analysisTab = 0
 
     private var legendSignature: List<String> = emptyList()
     private var ruleSignature: List<Pair<String, String>> = emptyList()
@@ -440,7 +429,6 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
     }
 
     fun selectAnalysisTab(tab: Int) {
-        analysisTab = tab
         val tabs = listOf(
             binding.analysisTabPolicy, binding.analysisTabRule, binding.analysisTabHost
         )
@@ -525,7 +513,7 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
     init {
         binding.self = this
         binding.selectedTab = 0
-        selectAnalysisTab(analysisTab)
+        selectAnalysisTab(0)
 
         binding.bottomNavigationCard.clipToOutline = true
         binding.navAnalysis.setOnClickListener { selectTab(0) }

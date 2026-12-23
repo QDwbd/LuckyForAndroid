@@ -44,7 +44,6 @@ class ScanActivity : Activity() {
     private var handler: Handler? = null
     private var done = false
     private var previewSize = Size(1920, 1080)
-    private var sensorOrientation = 90
     private lateinit var preview: TextureView
 
     private val zxing = MultiFormatReader().apply {
@@ -118,9 +117,6 @@ class ScanActivity : Activity() {
         } ?: manager.cameraIdList.firstOrNull() ?: return finish()
 
         val characteristics = manager.getCameraCharacteristics(cameraId)
-        sensorOrientation =
-            characteristics.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 90
-
         val map: StreamConfigurationMap? =
             characteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
         val sizes = map?.getOutputSizes(ImageFormat.YUV_420_888)
