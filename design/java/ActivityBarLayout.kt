@@ -6,7 +6,6 @@ import android.view.MotionEvent
 import android.widget.FrameLayout
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
-import lucky.design.util.resolveThemedColor
 
 class ActivityBarLayout @JvmOverloads constructor(
     context: Context,
@@ -14,11 +13,8 @@ class ActivityBarLayout @JvmOverloads constructor(
     @AttrRes defStyleAttr: Int = 0,
     @StyleRes defStyleRes: Int = 0
 ) : FrameLayout(context, attributeSet, defStyleAttr, defStyleRes) {
-    init {
-        alpha = 0.96f
-
-        setBackgroundColor(context.resolveThemedColor(android.R.attr.windowBackground))
-    }
+    // No background: the status-bar / toolbar area stays fully transparent
+    // so the background image shows through.
 
     override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
         super.dispatchTouchEvent(ev)

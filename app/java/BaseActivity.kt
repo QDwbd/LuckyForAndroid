@@ -276,7 +276,13 @@ abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
         window.isAllowForceDarkCompat = false
         window.isSystemBarsTranslucentCompat = true
 
-        window.statusBarColor = resolveThemedColor(android.R.attr.statusBarColor)
+        // Fully transparent status bar so the background image shows through;
+        // pre-23 keeps the themed scrim (light status icons unsupported there).
+        window.statusBarColor = if (Build.VERSION.SDK_INT >= 23) {
+            android.graphics.Color.TRANSPARENT
+        } else {
+            resolveThemedColor(android.R.attr.statusBarColor)
+        }
         window.navigationBarColor = resolveThemedColor(android.R.attr.navigationBarColor)
 
         if (Build.VERSION.SDK_INT >= 23) {
