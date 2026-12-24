@@ -4,17 +4,6 @@ import android.content.Context
 import java.io.File
 import java.util.UUID
 
-/**
- * User-added proxy-groups / proxy-providers / rule-providers for a
- * subscription (non-File) profile.
- *
- * Entries live outside imported/<uuid>/ (which is replaced wholesale on
- * every subscription update) in filesDir/overlay/<uuid>.yaml, formatted
- * as a mini config holding only the three sections, entries in canonical
- * two-space indent. ProfileProcessor merges them back into the freshly
- * downloaded config.yaml after each fetch, before validation, so nodes
- * keep updating from the subscription while user additions survive.
- */
 object ProfileOverlay {
     val SECTIONS = listOf("proxy-groups:", "proxy-providers:", "rule-providers:")
     private val MAP_SECTIONS = setOf("proxy-providers:", "rule-providers:")
@@ -67,12 +56,6 @@ object ProfileOverlay {
         overlayFile(context, uuid).delete()
     }
 
-    /**
-     * Append every overlay entry at the end of its section in [yaml].
-     * A same-name entry already present (subscription-shipped or a stale
-     * merged copy) is removed first, so the user's version wins and no
-     * duplicate names reach the kernel.
-     */
     fun mergeInto(context: Context, uuid: UUID, yaml: String): String {
         var result = yaml
         for (entry in entries(context, uuid)) {

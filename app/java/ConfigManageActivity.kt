@@ -23,8 +23,7 @@ class ConfigManageActivity : YamlManageActivity() {
             MODE_PROVIDER -> "外部资源管理"
             else -> "策略组管理"
         }
-        // The custom activity bar reads context.title when the design is
-        // created; the manifest label is fixed to 策略组管理 for both modes.
+
         setTitle(title)
         val design = NodeManageDesign(this, title)
         setContentDesign(design)
@@ -227,15 +226,6 @@ class ConfigManageActivity : YamlManageActivity() {
                         toast(design, "YAML 不正确，检查字段写法")
                         false
                     } else {
-                        // On a subscription profile, new entries and
-                        // edits to local (overlay) entries are recorded
-                        // in the overlay so they are re-merged after
-                        // every subscription update; roll back if saving
-                        // fails validation, so a bad entry cannot poison
-                        // updates. Edits to subscription built-in entries
-                        // only touch the current config.yaml and are
-                        // never recorded, so the next update restores
-                        // them as the subscription provides.
                         val active = profile
                         val subscription = active != null &&
                             active.type != Profile.Type.File
@@ -275,9 +265,6 @@ class ConfigManageActivity : YamlManageActivity() {
             "删除「${entry.name}」？引用它的地方需要自己改，内核校验不过不会保存。" +
                 if (subscription && !local) "这是订阅自带内容，订阅更新后会恢复。" else ""
         ) {
-            // Only local entries are removed from the overlay; deleting
-            // a subscription built-in entry touches just the current
-            // config.yaml, so the next update brings it back.
             val rollback = if (active != null && subscription && local) {
                 val snapshot = ProfileOverlay.readRaw(this, active.uuid)
                 ProfileOverlay.remove(this, active.uuid, entry.section, entry.name)

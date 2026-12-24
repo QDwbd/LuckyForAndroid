@@ -134,7 +134,7 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
                     )
                 )
             }
-            // Only the host is shown; the full subscription URL carries a token.
+
             val host = if (isFile) null else Uri.parse(profile.source).host
             parts.add(
                 host ?: context.getString(
@@ -662,7 +662,6 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
                 backdropAttached = true
                 val now = frameTimeNanos / 1_000_000
                 if (root.isShown && root.hasWindowFocus()) {
-
                     val signature = scrollSignature()
                     if (signature != lastScrollSignature || now - lastBackdropAt >= 1000) {
                         lastScrollSignature = signature
@@ -729,7 +728,6 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
             }
             binding.glassBackdrop.visibility = View.VISIBLE
         } catch (e: Exception) {
-
             binding.glassBackdrop.visibility = View.GONE
         }
     }

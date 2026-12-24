@@ -50,11 +50,6 @@ object ProfileProcessor {
                 context.pendingDir.resolve(pending.uuid.toString())
                     .copyRecursively(context.processingDir, overwrite = true)
 
-                // Only re-download when the source actually changed (or on
-                // first import). Committing local edits to a subscription
-                // profile — e.g. user-added groups/providers kept in the
-                // overlay — must validate the pending config as-is instead
-                // of overwriting it with a fresh fetch.
                 val old = ImportedDao().queryByUUID(pending.uuid)
                 val force = pending.type != Profile.Type.File &&
                     (old == null || old.source != pending.source || old.type != pending.type)
@@ -72,7 +67,6 @@ object ProfileProcessor {
                 null
 
             profileLock.withLock {
-
                 if (PendingDao().queryByUUID(snapshot.uuid) != snapshot)
                     throw IllegalStateException("profile changed while applying, please retry")
 
@@ -169,18 +163,6 @@ object ProfileProcessor {
         }
     }
 
-    /**
-     * Merge user-added groups/providers (ProfileOverlay) into the config
-     * just fetched into processingDir, then validate the merged result
-     * (force=false: no re-download, but provider files for user-added
-     * providers are fetched). Runs on every apply/update — manual and
-     * automatic updates both funnel through here — before
-     * replaceImported publishes the config.
-     *
-     * If merging or validating the merged config fails, fall back to the
-     * plain subscription config so the update still succeeds; the overlay
-     * is kept and retried on the next update.
-     */
     private suspend fun mergeOverlay(
         context: Context,
         uuid: UUID,
@@ -264,14 +246,12 @@ object ProfileProcessor {
         try {
             deferred.await()
         } catch (e: CancellationException) {
-
             withContext(NonCancellable) {
                 runCatching { deferred.await() }
             }
 
             throw e
         } catch (e: LuckyException) {
-
             throw LuckyException(e.message.sanitizeUrls() ?: "fetch failed")
         }
     }
@@ -373,7 +353,6 @@ object ProfileProcessor {
                 }
             }
         } catch (e: Exception) {
-
             Log.w("Fetch subscription info failed: ${e.javaClass.simpleName}")
 
             null

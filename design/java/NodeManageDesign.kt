@@ -22,7 +22,6 @@ class NodeManageDesign(
         sectionTitle(title ?: context.getString(R.string.tool_node_manage))
     }
 
-    // Declared before message/list so it sits under the title, above the list.
     private val secondaryButton = actionButton("") { onSecondaryClick?.invoke() }
         .apply { visibility = android.view.View.GONE }
 

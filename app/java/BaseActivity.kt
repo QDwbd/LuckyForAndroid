@@ -40,7 +40,6 @@ import lucky.design.R
 abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
     CoroutineScope by MainScope(),
     Broadcasts.Observer {
-
     protected val uiStore by lazy { UiStore(this) }
     protected val events = Channel<Event>(Channel.UNLIMITED)
     protected var activityStarted: Boolean = false
@@ -145,7 +144,6 @@ abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
     }
 
     override fun attachBaseContext(newBase: Context) {
-
         val factor = UiStore(newBase).fontSize.factor
         if (factor == 1.0f) {
             super.attachBaseContext(newBase)
@@ -276,8 +274,6 @@ abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
         window.isAllowForceDarkCompat = false
         window.isSystemBarsTranslucentCompat = true
 
-        // Fully transparent status bar so the background image shows through;
-        // pre-23 keeps the themed scrim (light status icons unsupported there).
         window.statusBarColor = if (Build.VERSION.SDK_INT >= 23) {
             android.graphics.Color.TRANSPARENT
         } else {
