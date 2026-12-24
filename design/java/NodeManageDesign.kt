@@ -31,7 +31,6 @@ class NodeManageDesign(
         secondaryButton.visibility = android.view.View.VISIBLE
     }
 
-    // Also declared before message/list: title → secondary → add → list.
     private val addButton = actionButton("") { onAddClick?.invoke() }
         .apply { visibility = android.view.View.GONE }
 

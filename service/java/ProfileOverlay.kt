@@ -39,11 +39,9 @@ object ProfileOverlay {
     fun entries(context: Context, uuid: UUID): List<Entry> =
         readRaw(context, uuid)?.let { parse(it) } ?: emptyList()
 
-    /** (section, name) pairs the user added themselves. */
     fun names(context: Context, uuid: UUID): Set<Pair<String, String>> =
         entries(context, uuid).map { it.section to it.name }.toSet()
 
-    /** Insert or replace one entry; [oldName] handles renames. */
     fun put(
         context: Context,
         uuid: UUID,
@@ -140,11 +138,8 @@ object ProfileOverlay {
             return "$base\n\n$section\n$text\n"
         }
         if (lines[range.first].trim() != section) {
-            // Inline section such as "proxy-groups: []": expand it.
             lines[range.first] = section
         }
-        // Match the indent of existing entries; overlay text is canonical
-        // two-space indent.
         val existing = entryRanges(lines, section).firstOrNull()
         val targetIndent = existing?.let {
             lines[it.first].takeWhile { c -> c == ' ' }.length
@@ -158,7 +153,6 @@ object ProfileOverlay {
         return result
     }
 
-    /** Line ranges [start, end) of entries in [section]. */
     private fun entryRanges(lines: List<String>, section: String): List<Pair<Int, Int>> {
         val range = sectionRange(lines, section) ?: return emptyList()
         if (range.first == range.last) return emptyList()

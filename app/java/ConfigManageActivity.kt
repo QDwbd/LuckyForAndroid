@@ -15,8 +15,6 @@ class ConfigManageActivity : YamlManageActivity() {
     }
 
     private var entries: List<ConfigYaml.Entry> = emptyList()
-    // (section, name) pairs the user added on a subscription profile;
-    // kept in ProfileOverlay and re-merged after every subscription update.
     private var overlayNames: Set<Pair<String, String>> = emptySet()
     private val mode: String get() = intent.getStringExtra(EXTRA_MODE) ?: MODE_GROUP
 
